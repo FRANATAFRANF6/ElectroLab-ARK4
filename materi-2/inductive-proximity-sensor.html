@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materi 2 — Inductive Proximity Sensor 3D Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#131b2b;--panel:rgba(15,23,42,.88);--line:rgba(148,163,184,.25);--text:#e8eef8;--muted:#aebbd0;--sky:#38bdf8;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--shadow:0 12px 32px rgba(0,0,0,.48)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}#canvas-container{position:fixed;inset:0;z-index:1;touch-action:none}#canvas-container canvas{display:block;width:100%;height:100%;outline:none}
+.glass{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}.mono{font-family:'JetBrains Mono',monospace}.muted{color:var(--muted)}.topbar{position:fixed;z-index:20;top:0;left:0;right:0;padding:12px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}.topbar>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:17px;max-width:min(550px,58vw)}.brand-icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#1d4ed8);display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:inset 0 1px 8px #ffffff40}.brand h1{font-size:13px;margin:0;font-weight:800;letter-spacing:.015em}.brand p{font-size:10px;margin:4px 0 0;color:#b5c4d8}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid rgba(148,163,184,.24);background:rgba(15,23,42,.88);color:#dce8f8;border-radius:11px;padding:9px 11px;font-size:11px;font-weight:700;transition:.18s;white-space:nowrap}.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}.btn:active{transform:scale(.97)}.btn.sky{background:linear-gradient(135deg,#0284c7,#2563eb);color:white;border-color:#38bdf8aa}.btn.cyan{background:#0e749055;color:#a5f3fc;border-color:#22d3ee66}.btn.green{background:#04785755;color:#a7f3d0;border-color:#34d39966}.btn.amber{background:#92400e55;color:#fde68a;border-color:#fbbf2466}.btn.red{background:#9f123955;color:#fecdd3;border-color:#fb718566}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.info-chip{position:fixed;z-index:10;left:14px;top:84px;width:260px;padding:12px 13px;border-radius:16px;pointer-events:none}.chip-label{font-size:9px;letter-spacing:.12em;color:#7dd3fc;font-weight:800}.info-chip h2{font-size:13px;margin:5px 0 5px}.info-chip p{font-size:10px;line-height:1.5;margin:0;color:#b5c4d8}.statusline{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:10px;color:#cbd5e1}.dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d39988}
+.panel{position:fixed;z-index:22;top:82px;left:14px;width:min(370px,calc(100vw - 28px));max-height:calc(100vh - 190px);overflow:auto;border-radius:18px;padding:15px;display:none}.panel.right{left:auto;right:14px;width:min(350px,calc(100vw - 28px))}.panel.show{display:block}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7dd3fc;font-weight:800}.panel h3{font-size:14px;margin:4px 0 0}.close{border:0;background:transparent;color:#94a3b8;font-size:20px;line-height:1;padding:0 4px}.desc{font-size:11px;color:#c3d0e1;line-height:1.6}.rolebox{background:rgba(8,47,73,.58);border:1px solid #0e749055;border-radius:12px;padding:10px;margin:10px 0}.rolebox strong{display:block;color:#7dd3fc;font-size:9px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}.rolebox p{margin:0;font-size:11px;line-height:1.55;color:#e2e8f0}.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.spec{background:#0b1220a8;border:1px solid #33415588;border-radius:10px;padding:8px}.spec b{display:block;font-size:9px;color:#94a3b8;margin-bottom:3px}.spec span{font-size:10px;color:#e2e8f0;line-height:1.4}.list-item{width:100%;text-align:left;border:1px solid #334155;background:#111c2e;border-radius:11px;padding:9px 10px;margin:5px 0;color:#e2e8f0;display:flex;gap:9px;align-items:flex-start}.list-item:hover,.list-item.active{border-color:#38bdf8;background:#0c2940}.list-item .num{font:700 10px 'JetBrains Mono';color:#38bdf8;background:#0c4a6e66;border-radius:7px;padding:5px}.list-item strong{display:block;font-size:11px}.list-item small{display:block;color:#94a3b8;font-size:9px;margin-top:3px;line-height:1.45}
+.controls-dock{position:fixed;z-index:21;bottom:12px;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));border-radius:18px;padding:11px 13px}.dock-row{display:flex;align-items:center;gap:12px}.dock-row + .dock-row{border-top:1px solid #33415588;padding-top:10px;margin-top:9px}.slider-wrap{display:flex;gap:10px;align-items:center;flex:1}.slider-wrap label{font-size:10px;color:#7dd3fc;font-weight:800;white-space:nowrap}.slider-wrap input{width:100%;accent-color:#0ea5e9}.percent{font:700 10px 'JetBrains Mono';color:#fbbf24;min-width:38px;text-align:center}.dock-buttons{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%}.dock-buttons .btn{padding:10px 6px;font-size:10px}.tour-banner{position:fixed;z-index:24;top:86px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 28px));padding:13px 15px;border-radius:16px;display:none}.tour-banner.show{display:block}.tour-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.tour-head strong{font-size:11px}.tour-desc{font-size:10px;color:#cbd5e1;line-height:1.5;margin:7px 0}.progress{height:5px;border-radius:8px;background:#334155;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#fbbf24,#38bdf8);width:0;transition:width .3s}
+#toast-container{position:fixed;z-index:60;top:72px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;width:min(420px,95vw);pointer-events:none}.toast{background:#0f172aee;border:1px solid #38bdf8aa;color:#dff5ff;padding:9px 13px;border-radius:11px;font-size:11px;box-shadow:var(--shadow)}.callout-note{font-size:10px;color:#9fb0c7;line-height:1.5;border-top:1px solid #334155;padding-top:9px;margin-top:10px}.sim-card{background:#0a1322d9;border:1px solid #334155;border-radius:13px;padding:11px;margin-top:10px}.sim-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;font-size:10px}.sim-row input[type=range]{width:52%;accent-color:#38bdf8}.sim-row select{background:#152238;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:6px;font-size:10px;max-width:55%}.state-pill{font:700 10px 'JetBrains Mono';padding:5px 8px;border-radius:8px;background:#334155;color:#cbd5e1}.state-pill.on{background:#064e3b;color:#a7f3d0;border:1px solid #34d39988}.state-pill.off{background:#451a03;color:#fed7aa;border:1px solid #fb923c66}.steps{display:grid;gap:7px;margin-top:10px}.step{padding:8px 9px;background:#111c2e;border:1px solid #334155;border-radius:10px;font-size:10px;line-height:1.5;color:#cbd5e1}.step b{color:#7dd3fc}.modal-backdrop{position:fixed;inset:0;background:#020617c9;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modal-backdrop.show{display:flex}.modal{width:min(520px,100%);border-radius:18px;padding:17px}.modal h3{font-size:15px;margin:0 0 8px}.modal p,.modal li{font-size:11px;line-height:1.6;color:#cbd5e1}.badge{display:inline-block;padding:4px 7px;border-radius:7px;background:#0c4a6e66;border:1px solid #38bdf855;color:#7dd3fc;font-size:9px;font-weight:800}
+body.light{--bg:#dfe7f1;--panel:rgba(241,245,249,.9);--line:rgba(71,85,105,.25);--text:#0f172a;--muted:#475569}body.light .glass{background:rgba(241,245,249,.9);color:#0f172a}body.light .brand h1{color:#0f172a}body.light .brand p,body.light .info-chip p{color:#475569}body.light .btn{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}body.light .panel{color:#0f172a}body.light .desc,body.light .rolebox p{color:#334155}body.light .list-item{background:#f1f5f9;color:#0f172a}body.light .spec{background:#e2e8f0}body.light .spec span{color:#0f172a}
+@media(max-width:680px){.topbar{padding:8px}.brand{padding:8px;max-width:62vw}.brand-icon{width:32px;height:32px}.brand h1{font-size:10px}.brand p{font-size:8px}.actions{gap:4px}.actions .btn{padding:8px 7px;font-size:9px}.info-chip{top:68px;left:8px;width:190px;padding:9px}.info-chip h2{font-size:11px}.info-chip p{font-size:9px}.panel{top:115px;left:8px;width:calc(100vw - 16px);max-height:calc(100vh - 210px)}.panel.right{right:8px;width:calc(100vw - 16px)}.controls-dock{bottom:6px;padding:9px}.dock-row{gap:6px}.dock-buttons{grid-template-columns:repeat(3,1fr);gap:5px}.dock-buttons .btn{padding:8px 4px;font-size:9px}.slider-wrap label{font-size:9px}.tour-banner{top:70px}.brand-icon{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<header class="topbar">
+  <div class="brand glass">
+    <div class="brand-icon">M2</div>
+    <div><h1>MATERI 2 • INSTALASI SENSOR & AKTUATOR</h1><p>Inductive Proximity Sensor • 3D Interactive Study Studio</p></div>
+  </div>
+  <div class="actions">
+    <button class="btn cyan" id="btn-equipment">Daftar alat</button>
+    <button class="btn" id="btn-ar-next" title="Mode AR disiapkan setelah model 3D disetujui">AR (tahap berikutnya)</button>
+    <button class="btn" id="btn-theme">Studio</button>
+    <button class="btn" id="btn-shot">PNG</button>
+    <button class="btn red" id="btn-reset">Reset</button>
+  </div>
+</header>
+<div class="info-chip glass">
+  <div class="chip-label mono">SENSOR 1 / 4</div>
+  <h2>Inductive Proximity Sensor M12</h2>
+  <p>Sensor induktif silinder dengan sensing face biru, badan berulir, dua mur pengunci, dan kabel permanen tiga inti.</p>
+  <div class="statusline"><span class="dot" id="scene-dot"></span><span id="scene-status">3D Studio siap</span></div>
+</div>
+
+<aside class="panel right glass" id="inspector">
+  <div class="panel-head"><div><div class="eyebrow mono" id="insp-category">KOMPONEN SENSOR</div><h3 id="insp-title">Pilih bagian sensor</h3></div><button class="close" id="close-inspector">×</button></div>
+  <p class="desc" id="insp-desc">Klik salah satu bagian pada model 3D atau pilih dari daftar komponen.</p>
+  <div class="rolebox"><strong>Fungsi dan cara kerja</strong><p id="insp-role">Informasi fungsi komponen akan ditampilkan di sini.</p></div>
+  <div class="spec-grid" id="insp-specs"></div>
+  <div class="callout-note" id="insp-note">Keterangan teknis yang belum dapat dipastikan dari foto produk akan ditandai sebagai asumsi visual.</div>
+  <button class="btn sky" style="width:100%;margin-top:10px" id="btn-focus">Fokus kamera ke bagian</button>
+</aside>
+
+<section class="panel glass" id="components-panel">
+  <div class="panel-head"><div><div class="eyebrow mono">COMPONENT DIRECTORY</div><h3>Bagian Inductive Proximity Sensor</h3></div><button class="close" id="close-components">×</button></div>
+  <p class="desc">Pilih bagian untuk menyorot komponen pada model 3D dan membaca fungsi serta karakteristiknya.</p>
+  <div id="component-list"></div>
+  <div class="callout-note">Model ini mengikuti bentuk umum sensor induktif silinder M12 pada foto acuan. Nomor model dan seluruh spesifikasi listrik perlu dikonfirmasi dari label atau datasheet produk sebenarnya.</div>
+</section>
+
+<section class="panel glass" id="working-panel">
+  <div class="panel-head"><div><div class="eyebrow mono">WORKING PRINCIPLE & SIMULATION</div><h3>Prinsip Kerja Sensor Induktif</h3></div><button class="close" id="close-working">×</button></div>
+  <p class="desc">Sensor membentuk medan elektromagnetik pada bagian sensing face. Ketika benda logam masuk ke area deteksi, arus pusar (eddy current) pada benda mengubah osilasi sensor sehingga rangkaian switching mengubah status output.</p>
+  <div class="sim-card">
+    <div class="sim-row"><b>STATUS DETEKSI</b><span class="state-pill" id="detect-pill">BELUM TERDETEKSI</span></div>
+    <div class="sim-row"><label for="target-distance">Jarak target</label><input id="target-distance" type="range" min="0.5" max="10" step="0.5" value="6"><b class="mono" id="distance-value">6.0 mm</b></div>
+    <div class="sim-row"><label for="target-material">Bahan target</label><select id="target-material"><option value="metal">Logam (contoh besi)</option><option value="nonmetal">Nonlogam</option></select></div>
+    <div class="sim-row"><label for="sense-range">Jangkauan contoh</label><input id="sense-range" type="range" min="1" max="8" step="0.5" value="4"><b class="mono" id="range-value">4.0 mm</b></div>
+    <div class="sim-row"><label for="output-mode">Logika output</label><select id="output-mode"><option value="NO">NO (contoh)</option><option value="NC">NC (contoh)</option></select></div>
+    <div class="sim-row"><span>Output simulasi</span><span class="state-pill off" id="output-pill">OFF</span></div>
+    <div style="display:flex;gap:7px;margin-top:9px"><button class="btn sky" id="btn-auto-target" style="flex:1">Gerakkan target</button><button class="btn" id="btn-reset-target">Reset target</button></div>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1. Pembentukan medan:</b> rangkaian osilator menghasilkan medan elektromagnetik pada muka sensor.</div>
+    <div class="step"><b>2. Target logam mendekat:</b> medan menimbulkan arus pusar pada permukaan logam.</div>
+    <div class="step"><b>3. Perubahan osilasi:</b> perubahan energi osilator dikenali oleh rangkaian deteksi.</div>
+    <div class="step"><b>4. Switching output:</b> rangkaian output mengubah status sesuai konfigurasi NO/NC dan jenis keluaran sensor.</div>
+  </div>
+  <div class="callout-note">Simulasi ini bersifat edukatif. Jarak deteksi 4 mm dan logika NO merupakan nilai contoh, bukan spesifikasi pasti sensor pada foto. Respons sebenarnya dipengaruhi tipe sensor, material, ukuran target, pemasangan, dan datasheet.</div>
+</section>
+
+<div class="tour-banner glass" id="tour-banner">
+  <div class="tour-head"><strong><span class="badge">GUIDED TOUR</span> <span id="tour-count">1/5</span> — <span id="tour-title">Bentuk keseluruhan</span></strong><button class="btn red" id="stop-tour" style="padding:5px 8px">Stop</button></div>
+  <p class="tour-desc" id="tour-desc">Mengamati bentuk sensor induktif silinder dari sisi depan dan belakang.</p>
+  <div class="progress"><div id="tour-progress"></div></div>
+</div>
+
+<div class="controls-dock glass">
+  <div class="dock-row">
+    <div class="slider-wrap"><label class="mono" for="explode-slider">TEARDOWN</label><input id="explode-slider" type="range" min="0" max="100" step="1" value="0"><span class="percent" id="explode-label">0%</span></div>
+    <button class="btn" data-stage="0">Utuh</button><button class="btn" data-stage="50">Detail</button><button class="btn" data-stage="100">Terurai</button>
+  </div>
+  <div class="dock-row dock-buttons">
+    <button class="btn sky" id="btn-explode">Exploded View</button>
+    <button class="btn cyan" id="btn-working">Cara Kerja</button>
+    <button class="btn" id="btn-components">Komponen</button>
+    <button class="btn amber" id="btn-tour">Guided Tour</button>
+    <button class="btn" id="btn-home-view">Sudut Awal</button>
+    <button class="btn" id="btn-labels">Label: ON</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="equipment-modal"><div class="modal glass">
+  <div class="panel-head"><div><div class="eyebrow mono">RUANG LINGKUP MATERI 2</div><h3>Instalasi Sensor dan Aktuator Industri</h3></div><button class="close" id="close-equipment">×</button></div>
+  <p>Untuk proyek sistem penyortiran barang otomatis, komponen utama Materi 2 yang kita gunakan adalah:</p>
+  <ol>
+    <li><b>Inductive Proximity Sensor</b> — mendeteksi benda logam. (Sensor 1)</li>
+    <li><b>Photoelectric Sensor</b> — mendeteksi keberadaan objek menggunakan cahaya. (Sensor 2)</li>
+    <li><b>Solenoid Valve 5/2</b> — mengatur aliran udara ke aktuator pneumatik. (Aktuator kendali 1)</li>
+    <li><b>Silinder Pneumatik Double Acting</b> — menghasilkan gerakan maju dan mundur untuk mendorong benda. (Aktuator 2)</li>
+  </ol>
+  <p><b>Perangkat pendukung sistem:</b> PLC (dibahas di Materi 1), catu daya 24 VDC sesuai kebutuhan perangkat, kabel dan terminal, braket sensor, conveyor/motor, sumber udara bertekanan, unit FRL, selang dan fitting pneumatik, serta target logam/nonlogam.</p>
+  <p><b>Alat bantu instalasi/pengujian:</b> multimeter, obeng, tang potong/kupas kabel, crimping tool sesuai terminal, pengukur jarak, dan alat pemeriksaan kebocoran pneumatik. Pemilihan aktual mengikuti komponen yang tersedia.</p>
+  <div class="callout-note">Daftar ini mengikuti rancangan sistem sorting conveyor kelompok. PLC adalah bagian Materi 1, sedangkan empat komponen pertama menjadi fokus Materi 2.</div>
+  <button class="btn sky" id="close-equipment-2" style="width:100%;margin-top:12px">Mengerti</button>
+</div></div>
+<div class="modal-backdrop" id="ar-modal"><div class="modal glass">
+  <div class="panel-head"><div><div class="eyebrow mono">PENGEMBANGAN BERTAHAP</div><h3>Mode AR belum diaktifkan</h3></div><button class="close" id="close-ar">×</button></div>
+  <p>Saat ini kita menyelesaikan model 3D, exploded view, informasi komponen, dan simulasi prinsip kerja terlebih dahulu. Setelah bentuk dan fungsi model disetujui, mode AR dapat ditambahkan pada tahap integrasi.</p>
+  <button class="btn sky" style="width:100%" id="close-ar-2">Kembali ke 3D Studio</button>
+</div></div>
+<div id="toast-container"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let scene,camera,renderer,controls,root,grid,raycaster,mouse;
+let parts={}, selectable=[], selectedKey=null, explodeTarget=0, explodeCurrent=0, dark=true, labelsVisible=true;
+let targetGroup,fieldGroup,autoTarget=false,autoTime=0,tourTimer=null,tourIndex=0;
+let DEFAULT_CAMERA = null;
+let DEFAULT_TARGET = null;
+const COMPONENTS = {
+ face:{title:'Sensing Face / Permukaan Pendeteksi',category:'BAGIAN DEPAN',desc:'Permukaan biru pada ujung sensor yang menghadap objek. Elemen pendeteksi berada di balik permukaan ini; bagian internal tidak dibuka pada model karena penampang produk spesifik belum tersedia.',role:'Menjadi sisi tempat medan elektromagnetik keluar dan berinteraksi dengan target logam. Permukaan ini harus menghadap area deteksi dan tidak tertutup benda lain.',specs:{Warna:'Biru',Posisi:'Ujung depan',Jenis:'Permukaan non-logam (ilustrasi)'},note:'Material persis permukaan biru perlu dikonfirmasi dari datasheet model sensor yang digunakan.'},
+ body:{title:'Threaded Sensor Body / Badan Sensor',category:'RUMAH SENSOR',desc:'Badan silinder logam dengan ulir eksternal. Pada tipe silinder M12, ulir digunakan untuk pemasangan dan pengaturan posisi sensor pada braket.',role:'Menampung rangkaian elektronik sensor serta menjadi bagian mekanis untuk memasang dan mengunci sensor. Hindari mengencangkan mur secara berlebihan.',specs:{Bentuk:'Silinder','Ukuran acuan':'M12 (berdasarkan bentuk foto)',Finishing:'Logam warna perak'},note:'Ukuran M12 merupakan identifikasi visual berdasarkan foto, bukan konfirmasi nomor model atau toleransi mekanis.'},
+ nutFront:{title:'Front Lock Nut / Mur Pengunci Depan',category:'PENGUNCI MEKANIS',desc:'Mur segi enam yang dipasang pada ulir badan sensor. Posisi mur dapat diatur untuk menahan sensor pada dudukan.',role:'Dipasangkan pada sisi dudukan untuk mengunci kedalaman dan posisi sensor agar tidak mudah bergeser.',specs:{Bentuk:'Segi enam','Jumlah pada model':'1 buah di sisi depan',Fungsi:'Pengunci posisi'},note:'Ukuran kunci dan torsi pengencangan mengikuti tipe sensor serta braket yang dipakai.'},
+ nutRear:{title:'Rear Lock Nut / Mur Pengunci Belakang',category:'PENGUNCI MEKANIS',desc:'Mur pengunci kedua pada sisi berlawanan dari dudukan. Kedua mur menjepit braket atau panel di antara keduanya.',role:'Mencegah perubahan posisi sensor akibat getaran atau benturan ringan selama operasi.',specs:{Bentuk:'Segi enam','Jumlah pada model':'1 buah di sisi belakang',Fungsi:'Pengunci posisi'},note:'Model menampilkan dua mur seperti foto referensi.'},
+ cableExit:{title:'Cable Exit / Pelindung Keluaran Kabel',category:'KONEKSI KABEL',desc:'Bagian transisi di belakang badan sensor tempat kabel permanen keluar. Bentuk ini ditampilkan sebagai pelindung/strain relief sederhana.',role:'Membantu melindungi titik keluarnya kabel dari tekukan tajam dan tarikan. Hindari menarik sensor melalui kabelnya.',specs:{Lokasi:'Belakang sensor',Koneksi:'Kabel permanen','Warna model':'Hitam'},note:'Bentuk internal strain relief tidak ditampilkan karena tidak tersedia penampang pabrikan.'},
+ cable:{title:'Outer Cable Jacket / Selubung Kabel',category:'KABEL',desc:'Selubung luar berwarna hitam yang membungkus dan melindungi tiga inti kabel di dalamnya.',role:'Memberikan perlindungan mekanis dasar dan menjaga inti kabel tetap terkumpul sebelum bercabang pada ujung kupasan.',specs:{Warna:'Hitam','Isi model':'3 inti',Fungsi:'Pelindung kabel'},note:'Diameter dan jenis bahan isolasi kabel perlu dilihat pada datasheet produk.'},
+ brown:{title:'Brown Wire / Kabel Cokelat',category:'INTI KABEL',desc:'Inti kabel berisolasi cokelat. Pada banyak sensor DC tiga kabel, cokelat digunakan sebagai suplai positif.',role:'Umumnya dihubungkan ke +V DC sesuai diagram pabrikan. Periksa konfigurasi sensor sebelum menghubungkan catu daya.',specs:{Warna:'Cokelat','Kode fungsi umum':'+V DC',Kelompok:'Kabel 3 inti'},note:'Warna kabel umum tidak cukup untuk memastikan PNP/NPN atau NO/NC. Verifikasi label/datasheet.'},
+ blue:{title:'Blue Wire / Kabel Biru',category:'INTI KABEL',desc:'Inti kabel berisolasi biru. Pada banyak sensor DC tiga kabel, biru digunakan sebagai 0 V.',role:'Umumnya menjadi jalur 0 V/negatif catu DC sesuai diagram pabrikan.',specs:{Warna:'Biru','Kode fungsi umum':'0 V',Kelompok:'Kabel 3 inti'},note:'Pastikan skema wiring berdasarkan nomor model sensor yang sebenarnya.'},
+ black:{title:'Black Wire / Kabel Hitam',category:'INTI KABEL',desc:'Inti kabel berisolasi hitam. Pada banyak sensor DC tiga kabel, hitam digunakan sebagai keluaran switching.',role:'Mengirim status deteksi ke input PLC atau rangkaian kontrol. Koneksi bergantung pada jenis output NPN/PNP dan konfigurasi NO/NC.',specs:{Warna:'Hitam','Kode fungsi umum':'Output',Kelompok:'Kabel 3 inti'},note:'Jangan menghubungkan ke input PLC sebelum memastikan jenis output dan skema common input.'},
+ copper:{title:'Copper Strands / Serabut Tembaga',category:'KONDUKTOR',desc:'Serabut konduktor tembaga yang terlihat pada ujung kabel setelah sebagian isolasi dikupas.',role:'Menjadi penghantar listrik untuk membuat sambungan ke terminal. Saat instalasi, ujung kabel harus diterminasi dengan benar agar tidak ada serabut lepas.',specs:{Warna:'Tembaga',Bentuk:'Serabut halus',Lokasi:'Ujung kabel'},note:'Panjang kupasan dan penggunaan ferrule mengikuti jenis terminal serta standar pekerjaan.'}
+};
+function mat(color,metalness=0,roughness=.45,extra={}){return new THREE.MeshStandardMaterial({color,metalness,roughness,...extra});}
+function cylX(r1,r2,len,material,segments=48){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,segments,1),material);m.rotation.z=Math.PI/2;m.castShadow=true;m.receiveShadow=true;return m;}
+function torusX(radius,tube,material){const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,7,48),material);m.rotation.y=Math.PI/2;m.castShadow=true;return m;}
+function tube(points,radius,material,segments=36){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,segments,radius,9,false),material);mesh.castShadow=true;return mesh;}
+function hexNutGeometry(){const s=new THREE.Shape();const R=.285;for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3,x=Math.cos(a)*R,y=Math.sin(a)*R;i===0?s.moveTo(x,y):s.lineTo(x,y);}s.closePath();const h=new THREE.Path();h.absarc(0,0,.211,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth:.085,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.006,bevelThickness:.004});g.center();g.rotateY(Math.PI/2);return g;}
+function register(key,group,explodeVec){group.userData.partKey=key;group.userData.base=group.position.clone();group.userData.explode=new THREE.Vector3(...explodeVec);parts[key]=group;selectable.push(group);root.add(group);return group;}
+function addLabelSprite(text,pos,color='#7dd3fc'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='rgba(8,18,34,.88)';c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.roundRect(8,8,496,112,22);c.fill();c.stroke();c.font='bold 38px Inter,Arial';c.fillStyle='#eaf6ff';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,65);const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.position.set(...pos);sprite.scale.set(1.18,.30,1);sprite.userData.isLabel=true;root.add(sprite);return sprite;}
+function createModel(){
+ root=new THREE.Group();scene.add(root);
+ const silver=mat(0xbcc5ce,.86,.25),silverDark=mat(0x7d8994,.8,.32),blue=mat(0x0787d1,.15,.25),black=mat(0x111820,.08,.78),brown=mat(0x8c4b26,.08,.56),wireBlue=mat(0x167ac5,.05,.52),wireBlack=mat(0x14171b,.02,.62),copper=mat(0xb66b37,.72,.34),floorMat=mat(0x273449,.1,.8);
+ // Body group: cylindrical metallic housing and thread ridges.
+ const body=new THREE.Group();body.add(cylX(.218,.218,1.38,silver,64));
+ for(let i=0;i<18;i++){const x=-.02+i*.043;const ring=torusX(.218,.008,silverDark);ring.position.x=x;body.add(ring);}
+ const rearRim=cylX(.222,.222,.055,silverDark,48);rearRim.position.x=.68;body.add(rearRim);
+ register('body',body,[0,0,0]);
+ // Sensing face: blue circular cap at front.
+ const face=new THREE.Group();const rim=cylX(.222,.222,.075,silverDark);rim.position.x=-.735;face.add(rim);const cap=cylX(.204,.204,.045,blue,64);cap.position.x=-.795;face.add(cap);const capDisc=cylX(.194,.194,.009,mat(0x129be9,.05,.3),64);capDisc.position.x=-.822;face.add(capDisc);register('face',face,[-.34,0,0]);
+ // Two hex lock nuts on the threaded barrel.
+ const nutGeo=hexNutGeometry();const n1=new THREE.Group();const nut1=new THREE.Mesh(nutGeo,silverDark);nut1.castShadow=true;nut1.receiveShadow=true;n1.add(nut1);const washer1=cylX(.25,.25,.018,silver);washer1.position.x=.045;n1.add(washer1);n1.position.x=-.25;register('nutFront',n1,[-.30,.02,0]);
+ const n2=new THREE.Group();const nut2=new THREE.Mesh(nutGeo,silverDark);nut2.castShadow=true;nut2.receiveShadow=true;n2.add(nut2);const washer2=cylX(.25,.25,.018,silver);washer2.position.x=-.045;n2.add(washer2);n2.position.x=.35;register('nutRear',n2,[.33,.02,0]);
+ // Cable exit boot.
+ const exit=new THREE.Group();const boot=cylX(.15,.13,.16,black,40);boot.position.x=.79;exit.add(boot);const bootLip=cylX(.155,.155,.035,black,40);bootLip.position.x=.875;exit.add(bootLip);register('cableExit',exit,[.42,0,0]);
+ // Outer cable jacket, curved gently down and back.
+ const jacket=new THREE.Group();jacket.add(tube([[.87,0,0],[1.08,-.03,.01],[1.28,-.12,.035],[1.48,-.23,.06],[1.63,-.31,.08]],.072,black,48));register('cable',jacket,[.62,-.03,.03]);
+ // Three individual insulated cores and exposed copper bundles.
+ function makeCore(key,points,color,tip){const g=new THREE.Group();g.add(tube(points,.027,color,42));register(key,g,key==='brown'?[.34,.18,0]:key==='blue'?[.34,0,.16]:[.34,-.18,-.14]);}
+ makeCore('brown',[[1.52,-.25,.07],[1.69,-.32,.19],[1.89,-.44,.22],[2.09,-.55,.22]],brown,[2.09,-.55,.22]);
+ makeCore('blue',[[1.52,-.25,.07],[1.72,-.25,.03],[1.91,-.36,.02],[2.11,-.43,.02]],wireBlue,[2.11,-.43,.02]);
+ makeCore('black',[[1.52,-.25,.07],[1.69,-.18,-.09],[1.89,-.26,-.15],[2.09,-.36,-.15]],wireBlack,[2.09,-.36,-.15]);
+ // Exposed copper strands at the stripped tips of all three cores.
+ const copperPart=new THREE.Group();
+ const tips=[[2.09,-.55,.22],[2.11,-.43,.02],[2.09,-.36,-.15]];
+ tips.forEach(p0=>{for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const offY=Math.cos(a)*.008,offZ=Math.sin(a)*.008;copperPart.add(tube([[p0[0]-.02,p0[1]+offY,p0[2]+offZ],[p0[0]+.055,p0[1]+offY*1.3,p0[2]+offZ*1.3],[p0[0]+.105,p0[1]+offY*1.6,p0[2]+offZ*1.6]],.0038,copper,8));}});
+ register('copper',copperPart,[.55,-.02,0]);
+ // Metal target and field rings used only in the working-principle simulator.
+ targetGroup=new THREE.Group();const targetMat=mat(0x9ba5ae,.8,.26);const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(.16,.32,.42),targetMat);targetMesh.castShadow=true;targetMesh.position.set(0,0,0);targetGroup.add(targetMesh);const targetEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.16,.32,.42)),new THREE.LineBasicMaterial({color:0xe2e8f0}));targetEdge.position.copy(targetMesh.position);targetGroup.add(targetEdge);scene.add(targetGroup);
+ fieldGroup=new THREE.Group();for(let i=0;i<3;i++){const r=.25+i*.16;const f=torusX(r,.006,new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.30-i*.07,depthWrite:false}));f.position.x=-.86-i*.05;fieldGroup.add(f);}scene.add(fieldGroup);
+ // Simple, non-interactive callout sprites; toggle with Labels button.
+ const labels=[addLabelSprite('SENSING FACE',[-1.05,.48,.12]),addLabelSprite('THREADED BODY',[.03,.48,.15]),addLabelSprite('LOCK NUTS',[.10,-.46,.25]),addLabelSprite('CABLE 3 CORE',[1.65,-.65,.20])];root.userData.labels=labels;
+}
+function init(){
+ const container=$('canvas-container');if(typeof THREE==='undefined'||!THREE.OrbitControls){container.innerHTML='<div style="margin:100px 16px;padding:18px;max-width:520px;border:1px solid #38bdf866;border-radius:16px;background:#0f172aee;color:#dbeafe;font:13px Inter;line-height:1.6"><b>Library 3D belum termuat.</b><br>Hubungkan internet lalu muat ulang halaman. Model 3D menggunakan Three.js dan OrbitControls dari CDN.</div>';return false;}
+ DEFAULT_CAMERA = new THREE.Vector3(3.2,2.25,4.1);DEFAULT_TARGET = new THREE.Vector3(.28,0,0);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x131b2b);scene.fog=new THREE.Fog(0x131b2b,8,18);
+ camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.copy(DEFAULT_CAMERA);
+ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;container.appendChild(renderer.domElement);
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.copy(DEFAULT_TARGET);controls.minDistance=1.7;controls.maxDistance=10;
+ scene.add(new THREE.HemisphereLight(0xc5e4ff,0x253044,1.12));const key=new THREE.DirectionalLight(0xffffff,1.35);key.position.set(3,5,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x4cc9f0,.9);rim.position.set(-4,2,-3);scene.add(rim);const fill=new THREE.PointLight(0x6ea8ff,.5,12);fill.position.set(0,1,-2);scene.add(fill);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x1b2638,.15,.88));floor.rotation.x=-Math.PI/2;floor.position.y=-.58;floor.receiveShadow=true;scene.add(floor);
+ grid=new THREE.GridHelper(20,40,0x43617e,0x2a3b52);grid.position.y=-.575;grid.material.transparent=true;grid.material.opacity=.28;scene.add(grid);
+ const pedestal=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,1.1),mat(0x263447,.5,.48));pedestal.position.set(.05,-.50,0);pedestal.receiveShadow=true;pedestal.castShadow=true;scene.add(pedestal);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();createModel();bindEvents();updateSimulation();animate();return true;
+}
+function getPartKey(obj){let p=obj;while(p){if(p.userData&&p.userData.partKey)return p.userData.partKey;p=p.parent;}return null;}
+function setSelected(key){selectedKey=key;const d=COMPONENTS[key];if(!d)return;selectable.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.setHex(0x000000);o.material.emissiveIntensity=0;}}));const g=parts[key];if(g)g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.setHex(0x075985);o.material.emissiveIntensity=.55;}});$('inspector').classList.add('show');$('insp-category').textContent=d.category;$('insp-title').textContent=d.title;$('insp-desc').textContent=d.desc;$('insp-role').textContent=d.role;$('insp-specs').innerHTML=Object.entries(d.specs).map(([k,v])=>`<div class="spec"><b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span></div>`).join('');$('insp-note').textContent=d.note;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function closeInspector(){$('inspector').classList.remove('show');selectedKey=null;}
+function populateList(){$('component-list').innerHTML=Object.entries(COMPONENTS).map(([k,d],i)=>`<button class="list-item" data-part="${k}"><span class="num">${String(i+1).padStart(2,'0')}</span><span><strong>${escapeHtml(d.title)}</strong><small>${escapeHtml(d.role.slice(0,112))}</small></span></button>`).join('');$('component-list').querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{setSelected(b.dataset.part);$('components-panel').classList.remove('show');focusPart(b.dataset.part);}));}
+function setExplode(v){explodeTarget=Math.max(0,Math.min(1,v));$('explode-slider').value=Math.round(explodeTarget*100);$('explode-label').textContent=Math.round(explodeTarget*100)+'%';}
+function updateExplode(dt){explodeCurrent+=(explodeTarget-explodeCurrent)*Math.min(1,dt*4.2);Object.entries(parts).forEach(([k,g])=>{const base=g.userData.base,off=g.userData.explode;g.position.set(base.x+off.x*explodeCurrent,base.y+off.y*explodeCurrent,base.z+off.z*explodeCurrent);});}
+function focusPart(key){if(typeof THREE==='undefined'||!camera||!controls)return;const g=parts[key];if(!g)return;const p=new THREE.Vector3();g.getWorldPosition(p);const end=p.clone().add(new THREE.Vector3(1.5,1.0,2.2));tweenCamera(end,p,.65);}
+let camTween=null;function tweenCamera(pos,target,duration){camTween={start:camera.position.clone(),end:pos.clone(),targetStart:controls.target.clone(),targetEnd:target.clone(),t:0,duration};}
+function updateCamera(dt){if(!camTween)return;camTween.t+=dt;let p=Math.min(1,camTween.t/camTween.duration);p=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;camera.position.lerpVectors(camTween.start,camTween.end,p);controls.target.lerpVectors(camTween.targetStart,camTween.targetEnd,p);if(camTween.t>=camTween.duration)camTween=null;}
+function updateSimulation(){const dist=Number($('target-distance').value),range=Number($('sense-range').value),material=$('target-material').value,mode=$('output-mode').value;const detected=material==='metal'&&dist<=range;const output=mode==='NO'?detected:!detected;$('distance-value').textContent=dist.toFixed(1)+' mm';$('range-value').textContent=range.toFixed(1)+' mm';$('detect-pill').textContent=detected?'OBJEK TERDETEKSI':'BELUM TERDETEKSI';$('detect-pill').className='state-pill '+(detected?'on':'off');$('output-pill').textContent=output?'ON':'OFF';$('output-pill').className='state-pill '+(output?'on':'off');$('scene-status').textContent=detected?'Target logam terdeteksi':'3D Studio siap';$('scene-dot').style.background=detected?'#34d399':'#38bdf8';if(targetGroup){const faceX=-.845;const gap=dist*.045;targetGroup.position.set(faceX-gap-.08,-.03,.03);const mesh=targetGroup.children[0];mesh.material.color.set(material==='metal'?0x9ba5ae:0xb28c62);}if(fieldGroup)fieldGroup.children.forEach((f,i)=>{f.material.opacity=detected?.42-i*.08:.18-i*.03;});}
+function updateAutoTarget(dt){if(!autoTarget)return;autoTime+=dt;const d=4.25+3.75*Math.sin(autoTime*1.35);$('target-distance').value=Math.max(.5,Math.min(10,d)).toFixed(1);updateSimulation();}
+function openPanel(id){['working-panel','components-panel','inspector'].forEach(x=>$(x).classList.remove('show'));$(id).classList.add('show');}
+function showToast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toast-container').appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),250);},2300);}
+function reset(){setExplode(0);autoTarget=false;$('btn-auto-target').textContent='Gerakkan target';$('target-distance').value=6;$('target-material').value='metal';$('sense-range').value=4;$('output-mode').value='NO';updateSimulation();closeInspector();$('working-panel').classList.remove('show');$('components-panel').classList.remove('show');camera.position.copy(DEFAULT_CAMERA);controls.target.copy(DEFAULT_TARGET);controls.update();showToast('Tampilan sensor dikembalikan ke kondisi awal.');}
+function startTour(){const steps=[['Bentuk keseluruhan','Mengamati bentuk sensor induktif silinder M12.','body'],['Permukaan pendeteksi','Sensing face menghadap ke area target logam.','face'],['Sistem pengunci','Dua mur digunakan untuk mengunci posisi sensor pada dudukan.','nutFront'],['Kabel permanen','Kabel keluar dari belakang sensor dan bercabang menjadi tiga inti.','cable'],['Konduktor','Cokelat, biru, dan hitam memiliki fungsi umum yang harus diverifikasi pada datasheet.','brown']];tourIndex=0;$('tour-banner').classList.add('show');const show=()=>{const s=steps[tourIndex];$('tour-count').textContent=(tourIndex+1)+'/'+steps.length;$('tour-title').textContent=s[0];$('tour-desc').textContent=s[1];$('tour-progress').style.width=((tourIndex+1)/steps.length*100)+'%';setSelected(s[2]);focusPart(s[2]);};show();clearInterval(tourTimer);tourTimer=setInterval(()=>{tourIndex++;if(tourIndex>=steps.length){stopTour();showToast('Guided Tour selesai.');return;}show();},4200);}
+function stopTour(){clearInterval(tourTimer);tourTimer=null;$('tour-banner').classList.remove('show');}
+function downloadScreenshot(){try{renderer.render(scene,camera);const a=document.createElement('a');a.download='Inductive-Proximity-Sensor-3D.png';a.href=renderer.domElement.toDataURL('image/png');a.click();showToast('Screenshot model 3D disimpan.');}catch(e){showToast('Screenshot gagal. Coba gunakan browser lain.');}}
+function bindEvents(){
+ $('btn-equipment').onclick=()=>$('equipment-modal').classList.add('show');$('close-equipment').onclick=$('close-equipment-2').onclick=()=>$('equipment-modal').classList.remove('show');
+ $('btn-ar-next').onclick=()=>$('ar-modal').classList.add('show');$('close-ar').onclick=$('close-ar-2').onclick=()=>$('ar-modal').classList.remove('show');
+ $('btn-theme').onclick=()=>{dark=!dark;document.body.classList.toggle('light',!dark);scene.background=new THREE.Color(dark?0x131b2b:0xdce5ee);scene.fog.color.copy(scene.background);showToast(dark?'Studio gelap':'Studio terang');};
+ $('btn-shot').onclick=downloadScreenshot;$('btn-reset').onclick=reset;
+ $('btn-explode').onclick=()=>setExplode(explodeTarget>.5?0:1);$('explode-slider').oninput=e=>setExplode(Number(e.target.value)/100);document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>setExplode(Number(b.dataset.stage)/100));
+ $('btn-working').onclick=()=>openPanel('working-panel');$('btn-components').onclick=()=>openPanel('components-panel');$('close-working').onclick=()=>$('working-panel').classList.remove('show');$('close-components').onclick=()=>$('components-panel').classList.remove('show');$('close-inspector').onclick=closeInspector;
+ $('btn-focus').onclick=()=>selectedKey&&focusPart(selectedKey);$('btn-tour').onclick=startTour;$('stop-tour').onclick=stopTour;
+ $('btn-home-view').onclick=()=>{camera.position.copy(DEFAULT_CAMERA);controls.target.copy(DEFAULT_TARGET);controls.update();};$('btn-labels').onclick=()=>{labelsVisible=!labelsVisible;root.userData.labels.forEach(x=>x.visible=labelsVisible);$('btn-labels').textContent='Label: '+(labelsVisible?'ON':'OFF');};
+ $('target-distance').oninput=updateSimulation;$('sense-range').oninput=updateSimulation;$('target-material').onchange=updateSimulation;$('output-mode').onchange=updateSimulation;
+ $('btn-auto-target').onclick=()=>{autoTarget=!autoTarget;$('btn-auto-target').textContent=autoTarget?'Hentikan gerak':'Gerakkan target';if(autoTarget)showToast('Target bergerak mendekat dan menjauh.');};$('btn-reset-target').onclick=()=>{autoTarget=false;$('btn-auto-target').textContent='Gerakkan target';$('target-distance').value=6;updateSimulation();};
+ renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(selectable,true);if(hits.length){const key=getPartKey(hits[0].object);if(key){setSelected(key);showToast(COMPONENTS[key].title);}}});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeInspector();$('working-panel').classList.remove('show');$('components-panel').classList.remove('show');stopTour();}if(e.key===' '){e.preventDefault();setExplode(explodeTarget>.5?0:1);}});
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+}
+let last=performance.now();function animate(now=performance.now()){requestAnimationFrame(animate);const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now;updateExplode(dt);updateCamera(dt);updateAutoTarget(dt);if(fieldGroup){const pulse=1+.025*Math.sin(now*.003);fieldGroup.scale.setScalar(pulse);}controls.update();renderer.render(scene,camera);}
+function bindFallbackEvents(){
+ $('btn-equipment').onclick=()=>$('equipment-modal').classList.add('show');$('close-equipment').onclick=$('close-equipment-2').onclick=()=>$('equipment-modal').classList.remove('show');
+ $('btn-ar-next').onclick=()=>$('ar-modal').classList.add('show');$('close-ar').onclick=$('close-ar-2').onclick=()=>$('ar-modal').classList.remove('show');
+ $('btn-components').onclick=()=>$('components-panel').classList.add('show');$('close-components').onclick=()=>$('components-panel').classList.remove('show');
+ $('btn-working').onclick=()=>$('working-panel').classList.add('show');$('close-working').onclick=()=>$('working-panel').classList.remove('show');
+ $('close-inspector').onclick=closeInspector;$('btn-reset').onclick=()=>showToast('Muat ulang halaman setelah library 3D tersedia.');
+ $('component-list').querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{const d=COMPONENTS[b.dataset.part];$('inspector').classList.add('show');$('insp-category').textContent=d.category;$('insp-title').textContent=d.title;$('insp-desc').textContent=d.desc;$('insp-role').textContent=d.role;$('insp-specs').innerHTML=Object.entries(d.specs).map(([k,v])=>`<div class="spec"><b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span></div>`).join('');$('insp-note').textContent=d.note;}));
+}
+function boot(){populateList();const ok=init();if(!ok)bindFallbackEvents();}
+window.addEventListener('load',boot);
+})();
+</script>
+</body>
+</html>

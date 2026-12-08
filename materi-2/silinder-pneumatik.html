@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silinder Pneumatik — Exploded View & Simulasi 3D</title>
+<style>
+:root{--bg:#0a111b;--panel:#101d2b;--panel2:#142438;--line:#263d55;--text:#e9f1f8;--muted:#9eb1c4;--cyan:#46c7ea;--blue:#2d93e7;--amber:#f2a84b;--green:#4bd0a0;--red:#ef6b73}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 50% -10%,#19324c 0%,var(--bg) 62%);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{padding:20px 24px 14px;border-bottom:1px solid #1d3044;background:#08111bcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.top{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--cyan);font-weight:700}.title{font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:-.03em;margin:3px 0}.sub{color:var(--muted);font-size:13px}.chip{border:1px solid #31516c;background:#10243a;color:#bfefff;padding:7px 11px;border-radius:999px;font-size:12px;white-space:nowrap}
+main{max-width:1400px;margin:18px auto;padding:0 18px 28px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab,.btn{border:1px solid #304960;background:#132438;color:#d8e7f2;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;transition:.18s}.tab.active,.btn.primary{background:linear-gradient(135deg,#1674b9,#1a93c0);border-color:#39b8e8;color:white}.tab:hover,.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:stretch}.stage{min-width:0;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:linear-gradient(180deg,#101d2b,#09131e);box-shadow:0 18px 40px #0005}.stageHead{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #20364b;gap:10px}.stageHead strong{font-size:14px}.stageHead span{font-size:12px;color:var(--muted)}#view3d{width:100%;height:560px;display:block;touch-action:none;cursor:grab}#view3d:active{cursor:grabbing}.controls{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid #20364b}.side{border:1px solid var(--line);border-radius:17px;background:linear-gradient(180deg,#122235,#0d1927);padding:15px;min-width:0}.side h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.partList{display:grid;gap:6px;max-height:300px;overflow:auto}.partBtn{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #263e55;background:#0d1b2a;color:#dce8f1;padding:9px 10px;border-radius:9px;cursor:pointer}.partBtn.active{border-color:var(--cyan);background:#16334a}.swatch{height:12px;width:12px;border-radius:4px;flex:none;border:1px solid #ffffff44}.detail{background:#0a1725;border:1px solid #223b53;border-radius:11px;padding:12px;margin-top:12px;min-height:150px}.detail h4{margin:0 0 6px;font-size:15px}.detail p{margin:5px 0;color:#c4d3df;font-size:13px}.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1b3045;font-size:12px}.kv:last-child{border:0}.hint{color:#92a9bc;font-size:12px;margin-top:10px}.rangeRow{display:flex;align-items:center;gap:10px;padding:0 14px 12px}.rangeRow label{font-size:12px;color:var(--muted);white-space:nowrap}.rangeRow input{flex:1}.pill{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700}.pill.cyan{background:#143d50;color:#80e3ff}.pill.amber{background:#49331d;color:#ffd39a}.pill.green{background:#153d32;color:#9ff2d5}.simPanel{display:none;padding:13px 14px;border-top:1px solid #20364b}.simPanel.show{display:block}.simControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.statusGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}.status{background:#0b1927;border:1px solid #223950;border-radius:10px;padding:9px}.status small{display:block;color:#90a7ba;font-size:11px}.status strong{display:block;margin-top:3px;font-size:13px}.callout{margin-top:14px;border-left:3px solid var(--cyan);background:#102235;padding:10px 12px;border-radius:0 9px 9px 0;color:#c7d8e6;font-size:12px}.footer{color:#7890a6;font-size:11px;margin:16px 2px 0}.range{accent-color:#37bde7}.hidden{display:none!important}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.side{order:2}#view3d{height:460px}.partList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}}
+@media(max-width:560px){header{padding:15px}.top{align-items:flex-start;flex-direction:column}.chip{display:none}main{padding:0 10px}.layout{gap:10px}#view3d{height:390px}.side{padding:12px}.partList{grid-template-columns:1fr}.statusGrid{grid-template-columns:1fr}.btn,.tab{padding:9px 11px;font-size:12px}}
+
+.guidePane{display:none;padding:18px;background:linear-gradient(180deg,#101d2b,#09131e);min-height:560px}
+.guidePane.show{display:block}
+.guideIntro{border:1px solid #2a465f;background:#102438;border-radius:12px;padding:13px 15px;margin-bottom:14px;color:#cfe0ee}
+.guideIntro strong{color:#fff}.guideGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.guideCard{border:1px solid #29445d;background:#0d1b2a;border-radius:11px;padding:11px;text-align:left;color:#e8f2fa;cursor:pointer;min-width:0}
+.guideCard:hover,.guideCard.active{border-color:#46c7ea;background:#143149}
+.guideCard .gname{display:block;font-weight:750;margin-bottom:4px}.guideCard .gsummary{display:block;color:#a9bdce;font-size:12px;line-height:1.4}
+.guideCard .gtag{display:inline-block;margin-top:8px;color:#8fe2ff;font-size:10px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+.detail .detailSection{margin-top:10px;padding-top:9px;border-top:1px solid #20364b}
+.detail .detailSection h5{margin:0 0 4px;font-size:12px;color:#8fe2ff;letter-spacing:.04em;text-transform:uppercase}
+.detail .detailSection p{margin:0;color:#d1deea;font-size:12px;line-height:1.55}
+.detail .kv b{max-width:62%;text-align:right;font-weight:600;color:#e7f2fb}
+.infoSearch{width:100%;margin:0 0 9px;padding:9px 10px;border:1px solid #29445d;border-radius:9px;background:#091724;color:#e9f1f8}
+.no3dNotice{display:none;margin:12px 14px;padding:10px 12px;border:1px solid #805e2e;border-radius:9px;background:#2c2113;color:#f4d4a5;font-size:12px}
+.no3dNotice.show{display:block}
+@media(max-width:700px){.guidePane{min-height:0}.guideGrid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="eyebrow">ElectroAR • Materi 2 • Anggota 5</div><div class="title">Silinder Pneumatik — Double Acting</div><div class="sub">Interactive Exploded View, Simulasi Gerak & Jalur Pneumatik</div></div><div class="chip">Objek edukasi • Geometri 3D ringan • Tidak memerlukan Unity</div></div></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="exploded">Exploded View</button><button class="tab" data-tab="simulation">Simulasi 3D</button><button class="tab" data-tab="guide">Informasi Komponen</button></div>
+<div class="layout">
+<section class="stage">
+ <div class="stageHead"><div><strong id="stageTitle">Susunan komponen silinder</strong><br><span id="stageSub">Pilih komponen untuk melihat fungsi; gunakan Exploded View untuk memeriksa susunannya.</span></div><span class="pill cyan" id="modePill">EXPLODED VIEW</span></div>
+ <canvas id="view3d"></canvas>
+ <div id="guidePane" class="guidePane"><div class="guideIntro"><strong>Panduan komponen silinder pneumatik</strong><br>Pilih salah satu komponen di kartu atau daftar samping. Informasi mencakup fungsi, lokasi, cara kerja, pemeriksaan, dan hubungannya dengan bagian lain. Keterangan material bersifat umum karena dapat berbeda menurut pabrikan dan seri.</div><div id="guideGrid" class="guideGrid"></div></div>
+ <div id="no3dNotice" class="no3dNotice">Visual 3D belum dapat dimuat pada browser ini. Coba gunakan Chrome/Edge dengan WebGL aktif dan koneksi internet untuk memuat Three.js. Daftar serta informasi komponen tetap dapat digunakan pada tab ini.</div>
+ <div class="controls" id="explodedControls">
+  <button class="btn primary" id="explodeBtn">Pisahkan Komponen</button><button class="btn" id="assembleBtn">Susun Kembali</button><button class="btn" id="resetViewBtn">Reset Tampilan</button><button class="btn" id="rotateLeft">↶ Putar</button><button class="btn" id="rotateRight">Putar ↷</button><button class="btn" id="labelsBtn">Sembunyikan Label</button>
+ </div>
+ <div class="rangeRow" id="explodeRangeRow"><label for="explodeRange">Jarak pemisahan</label><input id="explodeRange" class="range" type="range" min="0" max="100" value="0"><strong id="explodeValue">0%</strong></div>
+ <div class="simPanel" id="simPanel">
+  <div class="simControls"><button class="btn primary" id="extendBtn">▶ Extend (Maju)</button><button class="btn" id="retractBtn">◀ Retract (Mundur)</button><button class="btn" id="autoBtn">↻ Auto Cycle</button><button class="btn" id="pauseBtn">Ⅱ Pause</button><button class="btn" id="resetSimBtn">Reset</button></div>
+  <div class="rangeRow" style="padding:12px 0 0"><label for="speedRange">Kecepatan gerak</label><input id="speedRange" class="range" type="range" min="1" max="10" value="4"><strong id="speedValue">4</strong></div>
+  <div class="statusGrid"><div class="status"><small>Posisi piston</small><strong id="posStatus">Retracted</strong></div><div class="status"><small>Tekanan masuk (ilustrasi)</small><strong id="pressureStatus">Port A aktif</strong></div><div class="status"><small>Status aktuator</small><strong id="actStatus">Siap</strong></div></div>
+  <div class="callout"><b>Konfigurasi simulasi:</b> silinder kerja ganda dikendalikan katup 5/2 single-solenoid spring-return. Saat koil ON, P→A dan B→R sehingga piston extend. Saat koil OFF, pegas mengembalikan spool: P→B dan A→S sehingga piston retract. Rute dan posisi port merupakan skema edukatif; periksa simbol serta port pada unit nyata sebelum praktik.</div>
+  <div class="callout" style="border-left-color:var(--amber)"><b>Catatan:</b> ilustrasi aliran dan gerak bersifat konseptual. Tekanan, gaya, kecepatan, kebocoran, cushioning, dan waktu respons aktual tidak dihitung.</div>
+ </div>
+</section>
+<aside class="side">
+ <h3 id="sideTitle">Bagian silinder</h3><div class="muted" id="sideDesc" style="font-size:12px;margin-bottom:10px">Klik nama komponen untuk menyorot bagian pada model 3D.</div>
+ <input class="infoSearch" id="infoSearch" type="search" placeholder="Cari komponen..." aria-label="Cari komponen">
+ <div class="partList" id="partList"></div>
+ <div class="detail" id="detail"><h4>Silinder pneumatik kerja ganda</h4><p>Silinder ini menggunakan udara bertekanan untuk menghasilkan gerakan maju dan mundur. Udara dialirkan bergantian ke dua sisi piston.</p><div class="kv"><span>Tipe</span><b>Double acting, single rod</b></div><div class="kv"><span>Penggerak</span><b>Udara bertekanan</b></div><div class="kv"><span>Kontrol contoh</span><b>Katup 5/2</b></div></div>
+ <div class="hint" id="hintText">Drag untuk memutar • Scroll untuk zoom • Klik komponen untuk informasi.</div>
+</aside>
+</div>
+<div class="callout" id="guideCallout">Model ini merupakan representasi edukatif silinder pneumatik double-acting single-rod tipe tie-rod. Port A digambarkan menuju sisi cap-end dan Port B menuju sisi rod-end pada konfigurasi simulasi. Katup 5/2 hanya ditampilkan sebagai pengendali skematis pada tab simulasi. Detail, dimensi, bahan, port, dan bantalan akhir dapat berbeda menurut seri dan pabrikan; model ini bukan gambar manufaktur.</div>
+<div class="footer">Catatan: semua dimensi visual bersifat ilustratif. Simulasi menunjukkan prinsip kerja, bukan perhitungan gaya/kecepatan aktual atau sistem keselamatan mesin.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('view3d');
+const info={
+ nut:{name:'Mur ujung batang (Rod-end nut)',short:'Mengunci sambungan mekanis pada ujung batang piston.',category:'Komponen pengikat',fn:'Mur ini dipasang pada ulir di ujung piston rod. Fungsinya mengunci sambungan ke beban, dudukan, clevis, atau mekanisme lain sesuai rancangan mesin. Mur bukan bagian yang menghasilkan gerak; mur hanya meneruskan gaya melalui sambungan mekanis.',loc:'Ujung luar piston rod, di luar front/rod cover.',mat:'Umumnya baja atau baja berlapis. Material dan ukuran ulir harus mengikuti seri silinder.',working:'Saat piston bergerak, batang piston ikut bergerak dan mur meneruskan gerakan tersebut ke beban yang tersambung.',check:'Periksa kekencangan, kondisi ulir, dan apakah mur mengunci sambungan tanpa menghambat gerak batang.',relation:'Terpasang pada piston rod dan terhubung ke beban atau mekanisme pendorong.',note:'Ukuran dan bentuk mur tidak universal; cocokkan dengan spesifikasi silinder yang dipakai.'},
+ rod:{name:'Batang piston (Piston rod)',short:'Meneruskan gaya piston ke luar silinder.',category:'Komponen bergerak',fn:'Batang piston meneruskan gerakan linear yang dihasilkan piston ke benda kerja atau mekanisme di luar silinder. Pada tipe single-rod, batang hanya keluar dari satu sisi silinder.',loc:'Memanjang dari piston, melewati rod cover, lalu keluar dari ujung silinder.',mat:'Umumnya baja dengan permukaan dikeraskan atau diberi pelapisan untuk mengurangi keausan dan korosi.',working:'Ketika tekanan udara menggerakkan piston, piston rod bergerak maju atau mundur bersama piston.',check:'Periksa apakah batang lurus, permukaan tidak tergores, dan tidak menerima beban samping berlebihan.',relation:'Terhubung langsung ke piston di dalam barrel serta ke beban melalui mur atau sambungan batang.',note:'Jangan memutar atau membebani batang secara paksa. Beban dan panjang langkah harus sesuai spesifikasi.'},
+ rodcover:{name:'Penutup depan / rod cover',short:'Menutup sisi batang dan menjadi dudukan seal serta bushing.',category:'Penutup dan pemandu',fn:'Rod cover menutup ujung silinder tempat piston rod keluar. Bagian ini menempatkan rod seal dan guide bushing agar batang dapat bergerak dengan kebocoran udara dan gesekan yang terkendali.',loc:'Ujung silinder pada sisi keluarnya piston rod.',mat:'Umumnya aluminium atau logam lain sesuai desain pabrikan.',working:'Menahan komponen pemandu dan penyekat di sekitar batang ketika piston bergerak.',check:'Periksa kekencangan sambungan penutup, kebocoran udara di area batang, dan keausan seal.',relation:'Menjadi dudukan rod seal dan guide bushing serta terhubung ke barrel dan port sisi rod-end.',note:'Bentuk penutup dan metode pengikatannya berbeda antara tie-rod, profile, dan compact cylinder.'},
+ rodseal:{name:'Seal batang (Rod seal)',short:'Mencegah udara bocor di sekitar piston rod.',category:'Penyekat',fn:'Rod seal menjaga agar udara bertekanan tidak keluar melalui celah antara piston rod dan rod cover. Seal ini juga membantu menjaga tekanan kerja di dalam silinder.',loc:'Di dalam rod cover, melingkari piston rod.',mat:'Elastomer atau bahan seal khusus; jenisnya bergantung tekanan, suhu, dan pabrikan.',working:'Bibir seal menempel pada permukaan batang dan membatasi kebocoran ketika batang bergerak.',check:'Periksa kebocoran, retak, aus, atau goresan pada permukaan batang yang bersentuhan dengan seal.',relation:'Bekerja bersama piston rod dan rod cover.',note:'Seal bukan bantalan utama untuk menahan beban samping; fungsi pemandu dilakukan oleh bushing.'},
+ bushing:{name:'Bushing pemandu (Guide bushing)',short:'Menjaga batang piston tetap sejajar saat bergerak.',category:'Pemandu mekanis',fn:'Guide bushing menopang dan memandu piston rod agar bergerak sejajar dengan sumbu silinder. Komponen ini membantu mengurangi gesekan dan membatasi gerak menyamping pada batang.',loc:'Di dalam rod cover, mengelilingi piston rod.',mat:'Bahan logam atau material komposit tahan aus sesuai desain.',working:'Permukaan dalam bushing menjadi bidang geser/pemandu untuk piston rod selama langkah maju dan mundur.',check:'Periksa kelonggaran, keausan, goresan, dan tanda batang bergerak tidak sejajar.',relation:'Berpasangan dengan piston rod dan ditempatkan pada rod cover.',note:'Kapasitas menahan beban samping terbatas. Gunakan guide eksternal bila beban samping besar.'},
+ barrel:{name:'Tabung silinder (Cylinder barrel / tube)',short:'Membentuk ruang kerja dan menahan tekanan udara.',category:'Rumah silinder',fn:'Barrel merupakan tabung utama tempat piston bergerak. Dinding bagian dalam menjadi permukaan geser bagi seal piston dan memisahkan ruang udara sisi cap-end serta rod-end.',loc:'Bagian tabung panjang di antara front/rod cover dan rear/head cover.',mat:'Umumnya aluminium dengan permukaan dalam yang diproses halus; material sebenarnya mengikuti seri produk.',working:'Udara bertekanan masuk ke salah satu ruang barrel, lalu mendorong piston. Ruang di sisi lain membuang udara melalui port keluaran.',check:'Periksa goresan, korosi, penyok, kebocoran pada sambungan end cover, dan kebersihan permukaan dalam.',relation:'Menjadi rumah bagi piston, piston seal, wear ring, dan diikat bersama kedua end cover.',note:'Pada model ini barrel dibuat transparan untuk tujuan belajar. Barrel nyata biasanya tidak transparan.'},
+ piston:{name:'Piston',short:'Mengubah tekanan udara menjadi gaya gerak linear.',category:'Komponen bergerak',fn:'Piston menerima perbedaan tekanan antara dua ruang silinder. Gaya akibat tekanan tersebut menggerakkan piston sepanjang barrel dan menghasilkan langkah maju atau mundur.',loc:'Di dalam barrel dan terhubung langsung dengan piston rod.',mat:'Umumnya aluminium atau material lain sesuai konstruksi silinder.',working:'Udara pada salah satu sisi piston menghasilkan gaya. Udara dari sisi berlawanan dikeluarkan melalui katup pengarah.',check:'Periksa keausan, kerusakan permukaan, kondisi seal, dan kelancaran gerak di dalam barrel.',relation:'Terhubung dengan piston rod, membawa piston seal dan wear ring.',note:'Gaya teoritis dipengaruhi tekanan dan luas efektif piston; gaya aktual berkurang karena gesekan dan beban.'},
+ pistonseal:{name:'Seal piston (Piston seal)',short:'Memisahkan ruang udara pada kedua sisi piston.',category:'Penyekat',fn:'Piston seal membatasi kebocoran udara dari satu sisi piston ke sisi lainnya. Seal yang baik membantu mempertahankan perbedaan tekanan agar piston dapat menghasilkan gaya.',loc:'Melingkari bagian luar piston dan bersentuhan dengan dinding dalam barrel.',mat:'Elastomer atau bahan polimer khusus sesuai tekanan dan jenis udara.',working:'Seal bergerak bersama piston sambil menjaga kontak penyekat terhadap barrel.',check:'Periksa keausan, sobek, mengeras, atau kebocoran internal yang membuat piston lemah atau sulit menahan posisi.',relation:'Dipasang pada piston dan bekerja terhadap permukaan dalam barrel.',note:'Jumlah dan bentuk seal dapat berbeda sesuai konstruksi silinder.'},
+ wear:{name:'Wear ring / guide ring',short:'Memandu piston dan mengurangi kontak logam langsung.',category:'Pemandu mekanis',fn:'Wear ring membantu memusatkan piston di dalam barrel dan menerima sebagian beban radial, sehingga mengurangi kontak langsung antara badan piston dengan dinding tabung.',loc:'Pada alur di bagian luar piston.',mat:'Umumnya bahan polimer tahan aus seperti komposit resin; material tepat mengikuti pabrikan.',working:'Ring bergeser bersama piston dan menjadi permukaan pemandu terhadap barrel.',check:'Periksa keausan tidak merata, retak, atau kelonggaran berlebihan.',relation:'Dipasang pada piston dan bersentuhan dengan barrel.',note:'Tidak semua desain silinder menggunakan wear ring terpisah; beberapa mengintegrasikan fungsi pemandu pada piston.'},
+ headcover:{name:'Penutup belakang (Head / rear cover)',short:'Menutup ujung belakang dan membawa port sisi cap-end.',category:'Penutup silinder',fn:'Head cover menutup ujung barrel yang berlawanan dengan keluarnya piston rod. Pada konfigurasi model ini, port cap-end berada di bagian tersebut.',loc:'Ujung silinder pada sisi tanpa piston rod.',mat:'Umumnya aluminium atau logam sesuai desain pabrikan.',working:'Menahan tekanan udara dan menjadi batas ruang cap-end ketika piston bergerak.',check:'Periksa kebocoran pada sambungan, kondisi ulir port, dan kekencangan pengikat.',relation:'Terhubung ke barrel, tie rods, dan jalur udara cap-end.',note:'Istilah head cover/rear cover dapat berbeda menurut katalog pabrikan.'},
+ tierods:{name:'Batang pengikat (Tie rods)',short:'Mengikat kedua penutup silinder pada konstruksi tie-rod.',category:'Pengikat struktur',fn:'Tie rods menahan front cover dan rear cover agar tetap terikat pada barrel. Batang pengikat membantu mempertahankan kekuatan konstruksi ketika silinder menerima tekanan.',loc:'Empat batang panjang di sisi luar barrel pada model tie-rod ini.',mat:'Umumnya baja.',working:'Tie rods menerima gaya tarik dari susunan end cover dan membantu menjaga keseluruhan silinder tetap menyatu.',check:'Periksa kelurusan, korosi, kerusakan ulir, serta kekencangan mur sesuai prosedur pabrikan.',relation:'Menghubungkan kedua end cover dan dikencangkan menggunakan tie-rod nuts.',note:'Tidak semua silinder memakai tie rods; model profile-cylinder dapat menggunakan konstruksi berbeda.'},
+ tienuts:{name:'Mur tie-rod (Tie-rod nuts)',short:'Mengencangkan batang pengikat pada end cover.',category:'Pengikat struktur',fn:'Tie-rod nuts mengunci batang pengikat pada ujung konstruksi silinder agar end cover tidak terlepas dari barrel.',loc:'Pada ujung tie rods dekat kedua end cover.',mat:'Umumnya baja atau material pengikat sesuai spesifikasi produk.',working:'Mur memberikan gaya jepit pada susunan tie rod dan end cover.',check:'Periksa kelonggaran, kerusakan ulir, dan kondisi korosi. Pengencangan harus mengikuti torsi rekomendasi pabrikan.',relation:'Bekerja bersama tie rods dan end cover.',note:'Jumlah serta metode penguncian mur mengikuti desain silinder.'},
+ portA:{name:'Port A — sisi cap-end (sesuai konfigurasi model)',short:'Saluran udara menuju ruang belakang piston.',category:'Port pneumatik',fn:'Port A pada model pembelajaran ini terhubung ke ruang cap-end, yaitu ruang di sisi piston yang tidak memiliki batang. Ketika udara bertekanan masuk ke ruang ini dan udara sisi rod-end dibuang, piston bergerak ke arah extend.',loc:'Pada head/rear cover dalam model ini.',mat:'Lubang berulir atau port sambungan; ukuran dan standar ulir mengikuti produk.',working:'Menyalurkan atau membuang udara sesuai posisi katup pengarah.',check:'Pastikan fitting sesuai standar ulir, tidak bocor, selang tidak tertekuk, dan port tidak tersumbat.',relation:'Terhubung ke salah satu jalur kerja katup 5/2.',note:'Label A/B dan posisi fisik port tidak boleh diasumsikan universal. Cocokkan tanda port pada silinder dan diagram katup nyata.'},
+ portB:{name:'Port B — sisi rod-end (sesuai konfigurasi model)',short:'Saluran udara menuju ruang sisi batang piston.',category:'Port pneumatik',fn:'Port B pada model pembelajaran ini terhubung ke ruang rod-end, yaitu ruang di sisi piston rod. Ketika udara bertekanan masuk ke ruang ini dan udara cap-end dibuang, piston bergerak ke arah retract.',loc:'Pada rod/front cover dalam model ini.',mat:'Lubang berulir atau port sambungan; ukuran dan standar ulir mengikuti produk.',working:'Menyalurkan atau membuang udara sesuai posisi katup pengarah.',check:'Pastikan fitting sesuai standar ulir, tidak bocor, selang tidak tertekuk, dan port tidak tersumbat.',relation:'Terhubung ke jalur kerja katup 5/2 yang lain.',note:'Label port pada produk nyata harus mengikuti marking pabrikan dan diagram pneumatik yang dipakai.'},
+ cushion:{name:'Pengatur bantalan akhir (Cushion adjuster — opsional)',short:'Mengatur perlambatan piston menjelang akhir langkah pada tipe yang memilikinya.',category:'Pengaturan gerak',fn:'Pada silinder yang dilengkapi adjustable air cushion, mekanisme ini membatasi aliran udara buang menjelang akhir langkah sehingga piston melambat dan benturan berkurang.',loc:'Dekat salah satu atau kedua end cover, bergantung desain.',mat:'Komponen logam kecil dengan mekanisme penyetel.',working:'Mengubah besarnya pembatasan aliran udara pada bagian akhir langkah.',check:'Periksa kebocoran dan lakukan penyetelan hanya sesuai petunjuk pabrikan.',relation:'Bekerja bersama ruang cushion dan jalur buang udara pada end cover.',note:'Tidak semua silinder mempunyai cushion adjuster. Pada model ini bagian tersebut hanya ilustrasi opsional.'}
+};
+let scene,camera,renderer,root,raycaster,mouse,clock;
+let parts={},meshes=[],selected=null,labelsVisible=true,explode=0,targetExplode=0,activeTab='exploded';
+let yaw=-0.75,pitch=0.35,zoom=8.0,drag=false,lastX=0,lastY=0;
+let pistonX=0.55,targetPistonX=0.55,autoCycle=false,paused=false,simTime=0,airClock=0,speed=4,airParticles=[];
+let simObjects={},partLabels=[];let autoDwell=0;
+let valveCoilOn=false;
+const colors={metal:0xaab6c1,darkMetal:0x667482,rod:0xcbd5df,seal:0x202a35,blue:0x2fa9e8,amber:0xf0a34a,black:0x17212b,green:0x39b78b};
+function mat(color,roughness=.42,metalness=.35,extra={}){return new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});}
+function cylX(r,len,x,y,z,m,group,segments=48){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,segments),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);group.add(o);meshes.push(o);return o;}
+function ringX(R,r,x,y,z,m,group){const o=new THREE.Mesh(new THREE.TorusGeometry(R,r,10,48),m);o.rotation.y=Math.PI/2;o.position.set(x,y,z);group.add(o);meshes.push(o);return o;}
+function box(x,y,z,px,py,pz,m,g){const o=new THREE.Mesh(new THREE.BoxGeometry(x,y,z),m);o.position.set(px,py,pz);g.add(o);meshes.push(o);return o;}
+function hexX(radius,depth,x,y,z,m,g){const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,6),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);g.add(o);meshes.push(o);return o;}
+function createPart(id,offset=[0,0,0]){const g=new THREE.Group();g.name=id;g.userData={explodeOffset:new THREE.Vector3(...offset),base:g.position.clone()};root.add(g);parts[id]=g;return g;}
+function addCylinderThread(g,x1,x2,r,y,z,m){const len=Math.abs(x2-x1);for(let i=0;i<Math.floor(len/.09);i++){const x=Math.min(x1,x2)+.045+i*.09; ringX(r,.009,x,y,z,m,g);}}
+function createModel(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1420);scene.fog=new THREE.Fog(0x0b1420,10,23);
+ camera=new THREE.PerspectiveCamera(42,1,.1,100);renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ scene.add(new THREE.HemisphereLight(0xc9e9ff,0x273445,2.0));const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(-4,7,6);scene.add(key);const fill=new THREE.DirectionalLight(0x5ebde6,1.2);fill.position.set(4,2,-6);scene.add(fill);const rim=new THREE.PointLight(0x398dff,35,15);rim.position.set(0,1.5,3);scene.add(rim);
+ root=new THREE.Group();scene.add(root);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();clock=new THREE.Clock();
+ const steel=mat(0xb8c4ce,.25,.78),steelDark=mat(0x657787,.34,.72),rodmat=mat(0xe0e8ef,.18,.9),black=mat(0x18232e,.62,.25),seal=mat(0x171c22,.82,.08),rubber=mat(0x2b333b,.7,.1),blue=mat(0x288bc2,.35,.5),amber=mat(0xc28a45,.34,.55),portMat=mat(0x35495b,.35,.8),glass=mat(0x6c9fb3,.22,.55,{transparent:true,opacity:.25,depthWrite:false});
+ // Cylinder barrel: translucent to show internal piston assembly.
+ const barrel=createPart('barrel',[0,.58,0]);
+ const tube=cylX(.48,3.35,0,0,0,new THREE.MeshPhysicalMaterial({color:0xa8b8c7,metalness:.42,roughness:.34,transparent:true,opacity:.22,depthWrite:false}),barrel,64);tube.renderOrder=2;
+ cylX(.425,3.25,0,0,0,new THREE.MeshStandardMaterial({color:0x172a3b,metalness:.25,roughness:.55,transparent:true,opacity:.08,depthWrite:false}),barrel,64);
+ // Fine rings at tube ends
+ ringX(.485,.018,-1.68,0,0,steelDark,barrel);ringX(.485,.018,1.68,0,0,steelDark,barrel);
+ // Tie rods on four corners around tube
+ const tieOffsets=[[0,-.53],[0,.53],[-.53,0],[.53,0]];
+ const tieGroups=[];
+ const rodsGroup=createPart('tierods',[0,.48,.55]);
+ tieOffsets.forEach((p,i)=>{cylX(.038,3.85,0,p[0],p[1],steelDark,rodsGroup,24);tieGroups.push(rodsGroup);});
+ // Rod side cover
+ const rodCover=createPart('rodcover',[-.62,0,0]);
+ cylX(.57,.34,-1.79,0,0,steel,rodCover,48);cylX(.50,.12,-1.79,0,0,steelDark,rodCover,48);
+ ringX(.27,.08,-1.99,0,0,black,rodCover); // front recess
+ ringX(.145,.045,-1.995,0,0,seal,rodCover);
+ // Rear/head cover
+ const head=createPart('headcover',[.62,0,0]);
+ cylX(.57,.34,1.79,0,0,steel,head,48);cylX(.50,.12,1.79,0,0,steelDark,head,48);
+ // Rod seal and guide bushing separate to explain layers
+ const rodseal=createPart('rodseal',[-.88,0,.40]);ringX(.19,.045,-1.77,0,0,seal,rodseal);ringX(.15,.028,-1.77,0,0,rubber,rodseal);
+ const bushing=createPart('bushing',[-.82,0,-.42]);cylX(.205,.12,-1.77,0,0,amber,bushing,32);ringX(.205,.018,-1.71,0,0,steelDark,bushing);
+ // Piston and wear/piston seal
+ const piston=createPart('piston',[0,.48,0]);cylX(.425,.22,0,0,0,steelDark,piston,48);cylX(.39,.10,0,0,0,steel,piston,48);
+ const pistonseal=createPart('pistonseal',[0,.78,0]);ringX(.435,.035,-.11,0,0,seal,pistonseal);ringX(.435,.035,.11,0,0,seal,pistonseal);
+ const wear=createPart('wear',[0,1.08,0]);ringX(.44,.025,0,0,0,amber,wear);
+ // piston rod and nut: rod runs through the rod cover and projects outside
+ const rod=createPart('rod',[0,-.48,0]);cylX(.105,3.05,-1.52,0,0,rodmat,rod,40);cylX(.13,.16,-3.08,0,0,steelDark,rod,32);ringX(.13,.015,-3.17,0,0,steel,rod);
+ const nut=createPart('nut',[-.62,-.08,0]);hexX(.19,.16,-3.22,0,0,steelDark,nut);cylX(.12,.18,-3.22,0,0,rodmat,nut,32);
+ // tie-rod nuts at both ends
+ const tieNuts=createPart('tienuts',[0,-.58,.60]);tieOffsets.forEach(([y,z])=>{hexX(.095,.11,-1.98,y,z,steelDark,tieNuts);hexX(.095,.11,1.98,y,z,steelDark,tieNuts);});
+ // Port fittings, and adjustable cushion screws (schematic)
+ const portA=createPart('portA',[.38,.48,.18]);const pa=cylY(.13,.18,1.58,.52,0,portMat,portA);cylY(.09,.10,1.58,.64,0,black,portA);
+ const portB=createPart('portB',[-.38,.48,.18]);cylY(.13,.18,-1.58,.52,0,portMat,portB);cylY(.09,.10,-1.58,.64,0,black,portB);
+ const cushion=createPart('cushion',[0,.62,-.35]);cylY(.07,.15,-1.78,.55,.22,amber,cushion);cylY(.07,.15,1.78,.55,.22,amber,cushion);
+ function cylY(r,len,x,y,z,m,g){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,32),m);o.position.set(x,y,z);g.add(o);meshes.push(o);return o;}
+ function ringY(R,r,x,y,z,m,g){const o=new THREE.Mesh(new THREE.TorusGeometry(R,r,10,40),m);o.position.set(x,y,z);g.add(o);meshes.push(o);return o;}
+ // create small threaded collar geometry over tie rods end area
+ // Simulation chamber overlays and dynamic elements; hidden in exploded view.
+ simObjects.chamberA=cylX(.40,.75,.95,0,0,new THREE.MeshStandardMaterial({color:0x23aee4,transparent:true,opacity:.18,roughness:.35,depthWrite:false}),root,48);
+ simObjects.chamberB=cylX(.40,.75,-.95,0,0,new THREE.MeshStandardMaterial({color:0xe39a44,transparent:true,opacity:.15,roughness:.4,depthWrite:false}),root,48);
+ simObjects.chamberA.visible=false;simObjects.chamberB.visible=false;
+ simObjects.particles=[];for(let i=0;i<12;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),mat(0x66dcff,.25,.1,{emissive:0x147ca8,emissiveIntensity:.9}));root.add(s);s.visible=false;simObjects.particles.push(s);}
+ // A simplified 5/2 valve is shown in simulation mode to make the air-control relationship visible.
+ simObjects.valveGroup=new THREE.Group();simObjects.valveGroup.position.set(0,1.48,1.55);root.add(simObjects.valveGroup);
+ const valveBody=new THREE.Mesh(new THREE.BoxGeometry(1.18,.30,.48),mat(0x4d5d6c,.48,.58));valveBody.position.set(0,0,0);simObjects.valveGroup.add(valveBody);
+ const valveCap=new THREE.Mesh(new THREE.BoxGeometry(.16,.35,.52),mat(0x253544,.4,.55));valveCap.position.set(-.67,0,0);simObjects.valveGroup.add(valveCap);
+ simObjects.valveCoil=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.42,32),mat(0x2679a9,.35,.5));simObjects.valveCoil.rotation.z=Math.PI/2;simObjects.valveCoil.position.set(-.91,0,0);simObjects.valveGroup.add(simObjects.valveCoil);
+ // Return spring represented as a short helix at the opposite end of the valve body.
+ const springPts=[];for(let i=0;i<=100;i++){const t=i/100;const a=t*Math.PI*10;springPts.push(new THREE.Vector3(.62+t*.42,Math.cos(a)*(.09),Math.sin(a)*(.09)));}
+ const springCurve=new THREE.CatmullRomCurve3(springPts);simObjects.valveSpring=new THREE.Mesh(new THREE.TubeGeometry(springCurve,120,.018,8,false),mat(0xd6a04e,.35,.65));simObjects.valveGroup.add(simObjects.valveSpring);
+ // Five valve ports: P, A, B, R, S (schematic positions on the manifold face).
+ simObjects.valvePorts=[];const vNames=['R(3)','B(4)','P(1)','A(2)','S(5)'];const vColors=[0xf0a34a,0x2d93e7,0x4bd0a0,0x2d93e7,0xf0a34a];
+ for(let i=0;i<5;i++){const x=(i-2)*.22;const stub=new THREE.Mesh(new THREE.CylinderGeometry(.058,.058,.14,24),mat(vColors[i],.38,.35));stub.position.set(x,-.20,0);simObjects.valveGroup.add(stub);simObjects.valvePorts.push(stub);const tag=makeTextSprite(vNames[i]);tag.position.set(x,-.39,.03);tag.scale.set(.34,.10,1);simObjects.valveGroup.add(tag);partLabels.push(tag);}
+ simObjects.valveGroup.visible=false;
+ // Two animated pneumatic lines connect the valve's A/B working ports to the cylinder ports.
+ simObjects.lineA=makeHose([[1.58,.72,0],[1.62,1.0,.36],[1.25,1.24,.82],[.54,1.30,1.25],[.22,1.30,1.52]],blue,root);
+ simObjects.lineB=makeHose([[-1.58,.72,0],[-1.62,1.0,.36],[-1.25,1.24,.82],[-.54,1.30,1.25],[-.22,1.30,1.52]],amber,root);
+ simObjects.lineA.visible=false;simObjects.lineB.visible=false;
+ // Floating labels for parts; these are parented to each component so they follow exploded motion.
+ const labelAnchors={barrel:[0,.67,.05],tierods:[0,.82,.60],rodcover:[-1.8,.62,.38],rodseal:[-1.74,.35,.34],bushing:[-1.75,-.24,.35],piston:[0,.55,.18],pistonseal:[0,.66,.55],wear:[0,.45,-.48],headcover:[1.8,.62,.38],rod:[-2.6,-.25,.25],nut:[-3.2,.30,.15],tienuts:[1.98,-.24,.42],portA:[1.58,.88,.14],portB:[-1.58,.88,.14],cushion:[1.78,.78,-.35]};
+ for(const [id,pos] of Object.entries(labelAnchors)){if(parts[id]){const sp=makeTextSprite(info[id]?.name||id);sp.position.set(...pos);parts[id].add(sp);partLabels.push(sp);}}
+
+ // ground grid
+ const grid=new THREE.GridHelper(10,20,0x25435b,0x1a2d40);grid.position.y=-.93;scene.add(grid);
+ // store base positions for exploded animation
+ Object.values(parts).forEach(g=>{g.userData.base=g.position.clone();});
+ resize();window.addEventListener('resize',resize);
+}
+function makeTextSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(7,19,31,.90)';ctx.strokeStyle='rgba(70,199,234,.95)';ctx.lineWidth=5;const r=18;ctx.beginPath();ctx.moveTo(r,8);ctx.lineTo(c.width-r,8);ctx.quadraticCurveTo(c.width-8,8,c.width-8,r);ctx.lineTo(c.width-8,c.height-r);ctx.quadraticCurveTo(c.width-8,c.height-8,c.width-r,c.height-8);ctx.lineTo(r,c.height-8);ctx.quadraticCurveTo(8,c.height-8,8,c.height-r);ctx.lineTo(8,r);ctx.quadraticCurveTo(8,8,r,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#eaf7ff';ctx.font='bold 31px Segoe UI, Arial';ctx.textAlign='center';ctx.textBaseline='middle';const label=text.length>25?text.slice(0,23)+'…':text;ctx.fillText(label,c.width/2,c.height/2);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sp.scale.set(.92,.23,1);sp.userData.isPartLabel=true;return sp;}
+function makeHose(points,color,parent){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.045,10,false),mat(color,.42,.28));parent.add(mesh);return mesh;}
+function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function cameraUpdate(){camera.position.set(zoom*Math.cos(pitch)*Math.sin(yaw),zoom*Math.sin(pitch),zoom*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(0,0,0);}
+function setPartHighlight(id){if(selected&&parts[selected]){parts[selected].traverse(o=>{if(o.isMesh&&o.userData.originalMaterial){o.material=o.userData.originalMaterial;delete o.userData.originalMaterial;}});}
+ selected=id;if(id&&parts[id]){parts[id].traverse(o=>{if(o.isMesh&&o.material){o.userData.originalMaterial=o.material;o.material=o.material.clone();if(o.material.emissive){o.material.emissive.setHex(0x1a85b6);o.material.emissiveIntensity=.55;}}});}
+ document.querySelectorAll('.partBtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));document.querySelectorAll('.guideCard').forEach(b=>b.classList.toggle('active',b.dataset.id===id));renderDetail(id);
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderDetail(id){
+ const d=document.getElementById('detail');
+ if(!id||!info[id]){
+  d.innerHTML='<h4>Silinder pneumatik kerja ganda</h4><p>Silinder double-acting menggunakan udara bertekanan secara bergantian pada dua sisi piston. Perbedaan tekanan menggerakkan piston dan batang piston maju atau mundur.</p><div class="kv"><span>Tipe konstruksi</span><b>Double acting, single rod</b></div><div class="kv"><span>Contoh pengendali</span><b>Katup arah 5/2</b></div><div class="detailSection"><h5>Cara membaca informasi</h5><p>Pilih salah satu nama komponen pada daftar. Panel ini akan menampilkan fungsi, lokasi, material umum, cara kerja, pemeriksaan, dan hubungan komponen.</p></div>';
+  return;
+ }
+ const x=info[id];
+ d.innerHTML=`<h4>${esc(x.name)}</h4><p>${esc(x.short)}</p><div class="kv"><span>Kategori</span><b>${esc(x.category)}</b></div><div class="kv"><span>Lokasi</span><b>${esc(x.loc)}</b></div><div class="kv"><span>Material / ciri</span><b>${esc(x.mat)}</b></div><div class="detailSection"><h5>Fungsi utama</h5><p>${esc(x.fn)}</p></div><div class="detailSection"><h5>Cara kerja</h5><p>${esc(x.working)}</p></div><div class="detailSection"><h5>Pemeriksaan</h5><p>${esc(x.check)}</p></div><div class="detailSection"><h5>Hubungan dengan komponen lain</h5><p>${esc(x.relation)}</p></div><div class="detailSection"><h5>Catatan penting</h5><p>${esc(x.note)}</p></div>`;
+}
+function populateGuide(){
+ const grid=document.getElementById('guideGrid'); if(!grid)return; grid.innerHTML='';
+ for(const id of partOrder){const x=info[id];const card=document.createElement('button');card.type='button';card.className='guideCard';card.dataset.id=id;card.innerHTML=`<span class="gname">${esc(x.name)}</span><span class="gsummary">${esc(x.short)}</span><span class="gtag">${esc(x.category)}</span>`;card.addEventListener('click',()=>{setPartHighlight(id);document.querySelectorAll('.guideCard').forEach(c=>c.classList.toggle('active',c.dataset.id===id));});grid.appendChild(card);}
+}
+const partOrder=['nut','rod','rodcover','rodseal','bushing','barrel','piston','pistonseal','wear','headcover','tierods','tienuts','portA','portB','cushion'];
+function buildPartList(){
+ const el=document.getElementById('partList');el.innerHTML='';
+ for(const id of partOrder){const b=document.createElement('button');b.type='button';b.className='partBtn';b.dataset.id=id;b.innerHTML=`<span class="swatch" style="background:${({nut:'#77899a',rod:'#dce5ed',rodcover:'#aab7c4',rodseal:'#171c22',bushing:'#c28a45',barrel:'#94a7b7',piston:'#657787',pistonseal:'#171c22',wear:'#c28a45',headcover:'#aab7c4',tierods:'#657787',tienuts:'#77899a',portA:'#2d93e7',portB:'#f2a84b',cushion:'#c28a45'})[id]}"></span><span>${esc(info[id].name)}</span>`;b.addEventListener('click',()=>{setPartHighlight(id);document.querySelectorAll('.guideCard').forEach(c=>c.classList.toggle('active',c.dataset.id===id));});el.appendChild(b);}
+ const search=document.getElementById('infoSearch'); if(search){search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();el.querySelectorAll('.partBtn').forEach(b=>{b.classList.toggle('hidden',!b.textContent.toLowerCase().includes(q));});});}
+}
+function setExplode(v){targetExplode=v;document.getElementById('explodeRange').value=Math.round(v*100);document.getElementById('explodeValue').textContent=Math.round(v*100)+'%';}
+function updateExplode(dt){explode+=(targetExplode-explode)*Math.min(1,dt*3.8);for(const [id,g] of Object.entries(parts)){const off=g.userData.explodeOffset||new THREE.Vector3();g.position.copy(g.userData.base).addScaledVector(off,explode);}partLabels.forEach(l=>l.visible=labelsVisible);}
+function updateSimulation(dt){
+ if(activeTab!=='simulation')return;
+ if(!paused){
+  airClock+=dt;
+  if(autoCycle){
+   if(Math.abs(targetPistonX-pistonX)<.035){autoDwell+=dt;if(autoDwell>.65){targetPistonX=targetPistonX<0?.55:-.55;autoDwell=0;}}
+   else autoDwell=0;
+  }
+  const response=Math.min(1,dt*(.9+speed*.24));
+  pistonX+=(targetPistonX-pistonX)*response;
+  if(Math.abs(targetPistonX-pistonX)<.006)pistonX=targetPistonX;
+ }
+ // The rod, piston, seals and nut translate together as one mechanical assembly.
+ parts.piston.position.x=pistonX;parts.pistonseal.position.x=pistonX;parts.wear.position.x=pistonX;parts.rod.position.x=pistonX;parts.nut.position.x=pistonX;
+ const extending=(targetPistonX<0);const minX=-1.62,maxX=1.62;
+ const leftLen=Math.max(.08,pistonX-minX-.05),rightLen=Math.max(.08,maxX-pistonX-.05);
+ // cylX() rotates CylinderGeometry's local Y axis into world X, therefore scale.y changes its length.
+ simObjects.chamberB.position.x=(minX+pistonX)/2;simObjects.chamberB.scale.set(1,leftLen/.75,1);
+ simObjects.chamberA.position.x=(pistonX+maxX)/2;simObjects.chamberA.scale.set(1,rightLen/.75,1);
+ const matA=simObjects.chamberA.material,matB=simObjects.chamberB.material;
+ matA.opacity=extending?.24:.075;matA.color.setHex(extending?0x1baeea:0x647888);
+ matB.opacity=extending?.075:.24;matB.color.setHex(extending?0x647888:0xf0a044);
+ // The valve coil is energized for extension; spring return selects the reverse state.
+ valveCoilOn=extending;simObjects.valveCoil.material.color.setHex(valveCoilOn?0x20a4e0:0x31516b);
+ const settled=Math.abs(targetPistonX-pistonX)<.035;
+ const direction=extending?'EXTEND':'RETRACT';
+ document.getElementById('posStatus').textContent=settled?(extending?'Extended (maju)':'Retracted (mundur)'):(extending?'Sedang extend…':'Sedang retract…');
+ document.getElementById('pressureStatus').textContent=extending?'P→A • B→R':'P→B • A→S';
+ document.getElementById('actStatus').textContent=paused?'Dijeda':(autoCycle?'Siklus otomatis':settled?'Siap':'Bergerak');
+ // Air particles stay visible while paused; their positions freeze with the simulation.
+ if(!paused){
+  const travelA=Math.max(.15,maxX-pistonX-.15),travelB=Math.max(.15,pistonX-minX-.15);
+  simObjects.particles.forEach((p,i)=>{const f=((airClock*(.18+speed*.018)+i/12)%1);if(extending){p.position.set(maxX-f*travelA,.08+Math.sin(i*2)*.035,.12);p.material.color.setHex(0x51d5ff);}else{p.position.set(minX+f*travelB,.08+Math.sin(i*2)*.035,-.12);p.material.color.setHex(0xffc16d);}});
+ }
+ simObjects.particles.forEach(p=>p.visible=true);
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(activeTab==='exploded')updateExplode(dt);else if(activeTab==='simulation')updateSimulation(dt);cameraUpdate();renderer.render(scene,camera);}
+function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const sim=tab==='simulation',guide=tab==='guide';document.getElementById('explodedControls').classList.toggle('hidden',sim||guide);document.getElementById('explodeRangeRow').classList.toggle('hidden',sim||guide);document.getElementById('simPanel').classList.toggle('show',sim);document.getElementById('view3d').classList.toggle('hidden',guide);document.getElementById('guidePane').classList.toggle('show',guide);if(!guide){requestAnimationFrame(resize);}document.getElementById('stageTitle').textContent=sim?'Simulasi gerak silinder 3D':guide?'Informasi dan fungsi komponen':'Susunan komponen silinder';document.getElementById('stageSub').textContent=sim?'Amati gerakan piston, aliran udara, dan pergantian port.':guide?'Pilih komponen di panel kanan untuk membaca fungsinya.':'Pilih komponen untuk melihat fungsi; gunakan Exploded View untuk memeriksa susunannya.';document.getElementById('modePill').textContent=sim?'SIMULASI 3D':guide?'PANDUAN KOMPONEN':'EXPLODED VIEW';document.getElementById('sideTitle').textContent=guide?'Daftar komponen':'Bagian silinder';document.getElementById('sideDesc').textContent=guide?'Pilih satu komponen untuk mempelajari fungsi dan posisinya.':'Klik nama komponen untuk menyorot bagian pada model 3D.';
+ if(sim){explode=0;targetExplode=0;Object.values(parts).forEach(g=>{g.visible=true;g.position.copy(g.userData.base);});simObjects.chamberA.visible=true;simObjects.chamberB.visible=true;simObjects.lineA.visible=true;simObjects.lineB.visible=true;simObjects.valveGroup.visible=true;simObjects.particles.forEach(p=>p.visible=true);pistonX=.55;targetPistonX=.55;autoCycle=false;autoDwell=0;paused=false;document.getElementById('pauseBtn').textContent='Ⅱ Pause';}
+ else{simObjects.chamberA.visible=false;simObjects.chamberB.visible=false;simObjects.lineA.visible=false;simObjects.lineB.visible=false;simObjects.valveGroup.visible=false;simObjects.particles.forEach(p=>p.visible=false);if(tab==='guide')setExplode(0);}
+ if(guide){document.getElementById('stageSub').textContent='Pilih kartu komponen atau daftar di sebelah kanan untuk membaca informasi lengkap.';document.getElementById('hintText').textContent='Informasi mencakup fungsi, lokasi, cara kerja, pemeriksaan, dan hubungan komponen.';}else{document.getElementById('hintText').textContent='Drag untuk memutar • Scroll untuk zoom • Klik komponen untuk informasi.';}
+ }
+// user input controls
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx*.008;pitch=Math.max(-1.15,Math.min(1.15,pitch+dy*.006));});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(4.4,Math.min(11,zoom+e.deltaY*.006));},{passive:false});
+canvas.addEventListener('click',e=>{if(drag||activeTab==='simulation')return;const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(root.children,true);if(hits.length){let o=hits[0].object;while(o&&!parts[o.name])o=o.parent;if(o&&parts[o.name])setPartHighlight(o.name);}});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.getElementById('explodeBtn').onclick=()=>setExplode(1);document.getElementById('assembleBtn').onclick=()=>setExplode(0);document.getElementById('explodeRange').oninput=e=>setExplode(+e.target.value/100);document.getElementById('resetViewBtn').onclick=()=>{yaw=-.75;pitch=.35;zoom=8.0;setPartHighlight(null);setExplode(0);};document.getElementById('rotateLeft').onclick=()=>yaw-=.45;document.getElementById('rotateRight').onclick=()=>yaw+=.45;document.getElementById('labelsBtn').onclick=e=>{labelsVisible=!labelsVisible;partLabels.forEach(l=>l.visible=labelsVisible);e.target.textContent=labelsVisible?'Sembunyikan Label':'Tampilkan Label';};
+document.getElementById('extendBtn').onclick=()=>{autoCycle=false;paused=false;targetPistonX=-.55;document.getElementById('pauseBtn').textContent='Ⅱ Pause';};document.getElementById('retractBtn').onclick=()=>{autoCycle=false;paused=false;targetPistonX=.55;document.getElementById('pauseBtn').textContent='Ⅱ Pause';};document.getElementById('autoBtn').onclick=()=>{autoCycle=true;paused=false;autoDwell=0;targetPistonX=-.55;document.getElementById('pauseBtn').textContent='Ⅱ Pause';};document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Lanjut':'Ⅱ Pause';};document.getElementById('resetSimBtn').onclick=()=>{autoCycle=false;autoDwell=0;paused=false;targetPistonX=.55;pistonX=.55;document.getElementById('pauseBtn').textContent='Ⅱ Pause';};document.getElementById('speedRange').oninput=e=>{speed=+e.target.value;document.getElementById('speedValue').textContent=speed;};
+// Build the information interface first. It must remain usable even if WebGL or the Three.js CDN is unavailable.
+try{buildPartList();populateGuide();renderDetail('barrel');}catch(uiErr){console.error('Gagal membangun informasi komponen:',uiErr);document.getElementById('detail').innerHTML='<h4>Informasi belum dapat dimuat</h4><p>Terjadi kesalahan saat membangun daftar komponen. Muat ulang halaman.</p>';}
+try{
+ if(typeof THREE==='undefined') throw new Error('Library Three.js tidak termuat. Periksa koneksi internet atau CDN.');
+ createModel();
+ switchTab('exploded');cameraUpdate();animate();
+ document.getElementById('no3dNotice').classList.remove('show');
+ setPartHighlight('barrel');
+}catch(err){
+ console.error(err);
+ document.getElementById('stageSub').textContent='Visual 3D tidak tersedia: '+err.message;
+ document.getElementById('stageSub').style.color='#ffcc88';
+ document.getElementById('no3dNotice').classList.add('show');
+ // Keep the information tab available even if the 3D renderer fails.
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='guide'));
+ document.getElementById('view3d').classList.add('hidden');
+ document.getElementById('guidePane').classList.add('show');
+ document.getElementById('explodedControls').classList.add('hidden');
+ document.getElementById('explodeRangeRow').classList.add('hidden');
+ document.getElementById('modePill').textContent='PANDUAN KOMPONEN';
+ document.getElementById('stageTitle').textContent='Informasi dan fungsi komponen';
+ document.getElementById('sideTitle').textContent='Daftar komponen';
+ document.getElementById('sideDesc').textContent='Pilih komponen untuk membaca keterangan lengkap.';
+}
+
+})();
+</script>
+</body></html>

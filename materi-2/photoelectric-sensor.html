@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photoelectric Sensor — 3D Exploded View & Simulasi Deteksi</title>
+<style>
+:root{--bg:#0b1420;--panel:#15283c;--panel2:#1b3047;--line:#3a526b;--text:#edf5fc;--muted:#a9bbcd;--accent:#71ded2;--orange:#f2a04a;--green:#41c68c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% -10%,#28445d 0,#0b1420 48%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:22px clamp(15px,4vw,40px) 16px;border-bottom:1px solid #ffffff20}.eyebrow{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(23px,3vw,34px);margin:8px 0}header p{margin:0;max-width:900px;color:var(--muted);font-size:14px;line-height:1.6}
+main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);gap:16px}.panel,.card{background:linear-gradient(180deg,#182d43f5,#101d2df7);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 36px #0003;overflow:hidden}.viewer-head{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.hint{font-size:11px;color:var(--muted)}
+#stage{height:min(70vh,700px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 42%,#506579 0,#24394e 55%,#0a1725 100%);overflow:hidden}#view{width:100%;height:100%;display:block;touch-action:none}#leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.leader{stroke:#78e1d6;stroke-width:1.25;fill:none;opacity:.9}.dot{fill:#78e1d6;stroke:#102434;stroke-width:1.2}.callout{position:absolute;z-index:3;transform:translate(-50%,-50%);padding:6px 8px;background:#071522ed;color:#e5fffb;border:1px solid #65dace99;border-radius:7px;font-size:10px;font-weight:750;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px #0005}.callout.selected{background:#12645f}.callout.hidden{display:none}.stage-note{position:absolute;left:12px;bottom:12px;background:#071321e8;border:1px solid #ffffff25;border-radius:8px;padding:8px 10px;color:#d3e3f2;font-size:10px;line-height:1.45;max-width:78%;z-index:3;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}button{border:1px solid #49637d;background:#203d5a;color:#f0f7ff;border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px;cursor:pointer}button:hover{background:#2c5275}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.active{background:#12645f;border-color:#39c9b9}button.secondary{background:#1b3046}button:disabled{opacity:.4;cursor:not-allowed}.speedrow{display:flex;gap:10px;align-items:center;min-width:220px;flex:1;color:var(--muted);font-size:11px}.speedrow input{width:100%;accent-color:var(--accent)}
+.side{display:flex;flex-direction:column;gap:12px}.card{padding:14px}.sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:9px}.part-name{font-size:20px;font-weight:800;margin:0 0 6px}.desc{font-size:13px;color:#c9d8e6;line-height:1.62;margin:0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.meta div{background:#ffffff09;border:1px solid #ffffff14;border-radius:8px;padding:9px}.meta small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.meta b{font-size:12px}.part-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.part-btn{text-align:left;background:#ffffff08;border:1px solid #ffffff18;padding:9px;line-height:1.3}.part-btn small{display:block;font-size:10px;color:var(--muted);font-weight:500}.part-btn.active{background:#12645f;border-color:#38c9b9}.spec{width:100%;border-collapse:collapse;font-size:12px}.spec td{padding:7px 3px;border-bottom:1px solid #ffffff13;vertical-align:top}.spec td:first-child{width:45%;color:var(--muted)}.notice{border-left:3px solid var(--orange);background:#ef9d4415;padding:10px;border-radius:7px;color:#ead7c2;font-size:11px;line-height:1.55;margin-top:10px}.status{font-size:11px;color:#a9edcf;margin-top:8px}footer{max-width:1500px;margin:auto;padding:0 30px 25px;color:#91a4b7;font-size:11px;line-height:1.6}
+@media(max-width:980px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}#stage{height:58vh;min-height:390px}}@media(max-width:600px){.side{display:flex}#stage{height:53vh;min-height:360px}.callout{font-size:9px;padding:5px 6px}.controls button{flex:1 1 auto}.hint{display:none}footer{padding-left:14px;padding-right:14px}}
+
+/* Photoelectric operating simulation */
+.sim-wrap{max-width:1500px;margin:0 auto 26px;padding:0 clamp(12px,3vw,30px)}
+.sim-panel{background:linear-gradient(180deg,#182d43f5,#101d2df7);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 36px #0003;overflow:hidden}
+.sim-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.sim-head h2{font-size:20px;margin:0 0 5px}.sim-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.55;max-width:850px}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.75fr);gap:14px;padding:14px}
+.sim-stage{position:relative;min-height:360px;border:1px solid #456078;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#43586b 0,#213548 60%,#101d2d 100%)}
+#photoSimCanvas{display:block;width:100%;height:100%;min-height:360px;touch-action:pan-y}
+.sim-caption{position:absolute;bottom:10px;left:10px;right:10px;padding:8px 10px;border-radius:8px;background:#061321dc;border:1px solid #ffffff22;color:#d8e7f2;font-size:10px;line-height:1.45;pointer-events:none}
+.sim-sidebar{display:flex;flex-direction:column;gap:10px}
+.sim-card{padding:13px;background:#ffffff08;border:1px solid #ffffff17;border-radius:11px}
+.sim-card h3{margin:0 0 10px;font-size:13px}
+.sim-control{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;margin:10px 0}
+.sim-control label{font-size:11px;color:#dce8f3}.sim-control output{font-size:11px;font-weight:800;color:var(--accent)}
+.sim-control input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.sim-control select{grid-column:1/-1;width:100%;padding:9px;background:#0c1b2a;color:#edf5fc;border:1px solid #49637d;border-radius:8px}
+.sim-check{display:flex;align-items:center;gap:8px;color:#dce8f3;font-size:11px;margin:9px 0}.sim-check input{accent-color:var(--accent);width:16px;height:16px}
+.sim-buttons{display:flex;gap:8px;flex-wrap:wrap}.sim-buttons button{flex:1 1 110px}
+.sim-state{border-radius:10px;padding:12px;border:1px solid #ffffff20;background:#0b1b2b}.sim-state.detected{border-color:#34c99a;background:#0d3a36}.sim-state.idle{border-color:#607487}
+.sim-state strong{display:block;font-size:17px;margin-bottom:4px}.sim-state small{font-size:11px;color:#c5d7e7;line-height:1.5}
+.signalbar{height:11px;border-radius:99px;background:#07111d;border:1px solid #ffffff20;overflow:hidden;margin:8px 0 5px}.signalbar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#dc9850,#ffe18a,#47d5a7);transition:width .15s}
+.signal-meta{display:flex;justify-content:space-between;color:#a9bbcd;font-size:10px}
+.sim-note{border-left:3px solid var(--orange);padding:9px 10px;background:#ef9d4415;border-radius:7px;color:#ead7c2;font-size:10px;line-height:1.55}
+.sim-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sim-fact{background:#ffffff08;border:1px solid #ffffff12;padding:9px;border-radius:8px}.sim-fact small{display:block;color:#a9bbcd;font-size:10px;margin-bottom:5px}.sim-fact b{font-size:12px}
+@media(max-width:980px){.sim-grid{grid-template-columns:1fr}.sim-sidebar{display:grid;grid-template-columns:1fr 1fr}.sim-sidebar .wide{grid-column:1/-1}}
+@media(max-width:600px){.sim-sidebar{display:flex}.sim-stage,#photoSimCanvas{min-height:330px}.sim-head h2{font-size:18px}}
+
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Media Pembelajaran Teknik Otomasi Industri</div><h1>Photoelectric Sensor — Exploded View & Simulasi</h1><p>Model 3D edukasi untuk mengenali bagian luar photoelectric sensor, fungsi panel kontrol, jendela optik, indikator, dan kabel. Acuan visual: sensor diffuse-reflective berbentuk kotak dengan kabel permanen.</p></header>
+<main>
+<section class="panel">
+ <div class="viewer-head"><strong>3D Component Explorer</strong><span class="hint">Seret untuk memutar · scroll untuk zoom · klik label/daftar komponen</span></div>
+ <div id="stage"><canvas id="view" aria-label="Model photoelectric sensor tiga dimensi"></canvas><svg id="leaders"></svg><div id="labels"></div><div class="stage-note">3D offline · Tampilan terurai adalah ilustrasi edukasi bagian luar, bukan petunjuk membongkar produk asli.</div></div>
+ <div class="controls"><button id="normalBtn" class="active">Tampilan Normal</button><button id="explodeBtn">Exploded View</button><button id="assembleBtn" class="secondary">Susun Kembali</button><button id="leftBtn" class="secondary">↶ Putar</button><button id="rightBtn" class="secondary">Putar ↷</button><button id="resetBtn" class="secondary">Reset Tampilan</button><button id="labelBtn" class="secondary">Sembunyikan Label</button></div>
+ <div class="controls" style="border-top:0;padding-top:0;align-items:center"><div class="speedrow"><span>Kecepatan</span><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><b id="speedVal">1.0×</b></div><button id="exploreBtn" class="secondary">Pilih Komponen</button></div>
+</section>
+<aside class="side">
+ <section class="card"><div class="sub">Informasi komponen</div><div class="part-name" id="partName">Housing sensor</div><p class="desc" id="partDesc">Pilih bagian sensor melalui daftar atau label untuk melihat fungsi dan karakteristiknya.</p><div class="meta"><div><small>Lokasi</small><b id="partLocation">Bagian utama</b></div><div><small>Karakteristik</small><b id="partMaterial">Plastik PBT</b></div></div><div class="status" id="renderStatus">● Visualisasi 3D aktif — tanpa library eksternal</div></section>
+ <section class="card"><h2 style="font-size:14px;margin:0 0 10px">Daftar bagian</h2><div class="part-list" id="partList"></div></section>
+ <section class="card wide"><h2 style="font-size:14px;margin:0 0 10px">Informasi model acuan</h2><table class="spec"><tr><td>Jenis</td><td>Photoelectric diffuse-reflective</td></tr><tr><td>Bentuk</td><td>Housing persegi panjang</td></tr><tr><td>Jendela optik</td><td>Gelap / hitam</td></tr><tr><td>Panel kontrol</td><td>Pengatur sensitivitas dan mode operasi (bergantung varian)</td></tr><tr><td>Kabel</td><td>Kabel permanen, inti ditampilkan terurai untuk pembelajaran</td></tr></table><div class="notice">Model ini adalah visualisasi edukasi bergaya sensor photoelectric industri, bukan replika CAD presisi untuk satu kode produk tertentu. Bentuk panel, indikator, spesifikasi optik, warna kabel, dan fungsi kontrol dapat berbeda antarvarian. Cocokkan dengan label produk dan datasheet sensor yang benar-benar digunakan.</div></section>
+</aside></main>
+
+<section class="sim-wrap" id="photoelectric-simulation">
+ <div class="sim-panel">
+  <div class="sim-head">
+   <div><div class="eyebrow">Praktik interaktif · Materi sensor photoelectric</div><h2>Simulasi Prinsip Kerja Photoelectric Sensor</h2><p>Model ini memperagakan sensor diffuse-reflective: pemancar dan penerima berada dalam satu housing. Cahaya dipancarkan ke objek, lalu pantulan yang kembali diterima digunakan untuk menentukan apakah objek terdeteksi.</p></div>
+   <span class="badge" style="background:#123f3a;color:#aaf1df;border:1px solid #2c8c79;padding:7px 10px;border-radius:99px;font-size:10px;font-weight:800">SIMULASI KONSEP</span>
+  </div>
+  <div class="sim-grid">
+   <div>
+    <div class="sim-stage">
+     <canvas id="photoSimCanvas" aria-label="Simulasi sensor photoelectric diffuse reflective"></canvas>
+     <div class="sim-caption">Garis oranye menggambarkan cahaya inframerah yang dipancarkan. Garis hijau menggambarkan pantulan yang kembali ke penerima. Cahaya inframerah sebenarnya tidak terlihat oleh mata; warna hanya dipakai untuk pembelajaran.</div>
+    </div>
+   </div>
+   <div class="sim-sidebar">
+    <div class="sim-card">
+     <h3>Atur kondisi simulasi</h3>
+     <div class="sim-control"><label for="simDistance">Jarak objek dari sensor</label><output id="simDistanceValue">45 cm</output><input id="simDistance" type="range" min="5" max="100" step="1" value="45"></div>
+     <div class="sim-control"><label for="simSurface">Jenis permukaan objek</label><select id="simSurface"><option value="white">Putih matte · pantulan tinggi</option><option value="gray">Abu-abu matte · pantulan sedang</option><option value="black">Hitam matte · pantulan rendah</option></select></div>
+     <div class="sim-control"><label for="simSensitivity">Pengaturan sensitivitas (ilustratif)</label><output id="simSensitivityValue">60%</output><input id="simSensitivity" type="range" min="0" max="100" value="60"></div>
+     <label class="sim-check"><input id="simTargetPresent" type="checkbox" checked> Objek berada di depan sensor</label>
+     <label class="sim-check"><input id="simDirtyLens" type="checkbox"> Simulasikan lensa kotor</label>
+     <div class="sim-buttons"><button id="simRunBtn">▶ Gerakkan objek</button><button id="simPauseBtn" class="secondary">Ⅱ Jeda</button><button id="simResetBtn" class="secondary">Reset</button></div>
+    </div>
+    <div class="sim-card">
+     <h3>Hasil deteksi</h3>
+     <div class="sim-state idle" id="simState"><strong id="simStateTitle">OBJEK TERDETEKSI</strong><small id="simStateDesc">Pantulan cahaya yang diterima melewati ambang sensitivitas simulasi.</small></div>
+     <div style="margin-top:12px;font-size:11px;color:#dce8f3">Tingkat sinyal pantulan (relatif)</div>
+     <div class="signalbar"><span id="simSignalBar"></span></div>
+     <div class="signal-meta"><span>0%</span><b id="simSignalValue">0%</b><span>100%</span></div>
+    </div>
+    <div class="sim-card">
+     <h3>Status keluaran sensor (contoh NPN, NO)</h3>
+     <div class="sim-facts">
+      <div class="sim-fact"><small>Output transistor</small><b id="simOutputState">ON</b></div>
+      <div class="sim-fact"><small>LED operasi</small><b id="simLedState">MENYALA</b></div>
+     </div>
+     <p id="simOutputDesc" style="font-size:11px;line-height:1.55;color:#c8d8e7;margin:9px 0 0">Saat objek terdeteksi, output NPN NO aktif dan menarik jalur OUT ke 0 V sesuai konfigurasi rangkaian.</p>
+    </div>
+    <div class="sim-note">Catatan: nilai sensitivitas, tingkat pantulan, dan perubahan jangkauan di sini adalah model pembelajaran, bukan kalibrasi atau pengukuran nyata. Sebagai acuan contoh, Omron E3Z-D62 adalah sensor diffuse-reflective dengan output NPN, sumber cahaya infrared 860 nm, dan jarak deteksi katalog 1 m pada kertas putih 300 × 300 mm. Simulasi ini tidak mengkalibrasi atau mereplikasi spesifikasi produk tersebut. Hasil nyata dipengaruhi warna, ukuran, sudut, bahan, dan kondisi permukaan objek.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>Catatan teknis: bagian optik dan kontrol ditampilkan dari luar. Tidak ada PCB, LED pemancar/penerima internal, atau rangkaian elektronik yang direka tanpa gambar penampang pabrikan. Selubung kabel dan inti kabel dipisahkan hanya untuk menjelaskan struktur kabel.</footer>
+<script>
+(function(){
+'use strict';
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const state={yaw:-0.52,pitch:0.28,zoom:1,explode:0,targetExplode:0,speed:1,labels:true,selected:'body',drag:false,lastX:0,lastY:0,pointerMoved:false};
+const parts={
+ body:{label:'Housing sensor',sub:'Main housing',desc:'Rumah utama sensor yang melindungi rangkaian elektronik dan sistem optik di dalam perangkat. Model luar dibuat sebagai bentuk edukasi; komponen internal tidak ditampilkan tanpa data penampang pabrikan.',loc:'Bagian utama',mat:'Plastik teknik (umumnya PBT pada keluarga tertentu)',anchor:[0,0,0],offset:[0,0,0]},
+ bezel:{label:'Bingkai depan',sub:'Front bezel',desc:'Bingkai di sisi depan yang mengelilingi jendela optik. Pada model ini ditampilkan sebagai bagian visual terpisah untuk membantu mengenali susunan luar sensor.',loc:'Bagian depan',mat:'Plastik hitam',anchor:[0,0,12.4],offset:[0,0,12]},
+ lens:{label:'Jendela optik',sub:'Optical window',desc:'Jalur optik untuk keluarnya cahaya pemancar dan masuknya cahaya pantul pada sensor diffuse-reflective. Bentuk dan warna jendela mengikuti varian sensor.',loc:'Muka depan',mat:'Optik gelap',anchor:[0,0,13.3],offset:[0,0,19]},
+ topCover:{label:'Panel kontrol atas',sub:'Top control panel',desc:'Area kontrol pada bagian atas housing. Pada varian tertentu terdapat pengatur sensitivitas, pemilih mode operasi, dan indikator status.',loc:'Bagian atas',mat:'Plastik housing',anchor:[0,16,0],offset:[0,11,0]},
+ sensitivity:{label:'Pengatur sensitivitas',sub:'Sensitivity adjuster',desc:'Pengatur sensitivitas digunakan untuk menyesuaikan respons deteksi sesuai petunjuk model sensor. Tidak semua varian memiliki bentuk pengatur yang sama.',loc:'Panel atas',mat:'Knob plastik',anchor:[-3.5,17,0],offset:[-3.5,20,0]},
+ selector:{label:'Pemilih mode operasi',sub:'Operation selector',desc:'Pemilih mode operasi, misalnya Light-ON atau Dark-ON pada varian yang menyediakan fungsi tersebut. Posisi aktual harus mengacu pada manual sensor.',loc:'Panel atas',mat:'Knob plastik',anchor:[3.2,17,0],offset:[3.2,20,0]},
+ opLed:{label:'Indikator operasi',sub:'Operation indicator',desc:'Indikator visual yang membantu menunjukkan status operasi atau output. Arti pola nyala harus mengacu pada manual kode produk.',loc:'Panel atas',mat:'LED indikator',anchor:[-4.1,16.6,-3.1],offset:[-4.1,21, -3.1]},
+ stableLed:{label:'Indikator stabilitas',sub:'Stability indicator',desc:'Indikator yang tersedia pada varian tertentu untuk menunjukkan kondisi penerimaan cahaya yang stabil. Fungsi persisnya perlu diperiksa pada datasheet.',loc:'Panel atas',mat:'LED indikator',anchor:[4.1,16.6,-3.1],offset:[4.1,21,-3.1]},
+ gland:{label:'Pelindung keluaran kabel',sub:'Cable outlet',desc:'Area keluarnya kabel dari housing. Pada tipe pre-wired, kabel terpasang permanen dan bagian ini membantu melindungi area keluaran kabel.',loc:'Belakang sensor',mat:'Karet hitam',anchor:[0,-7,-12],offset:[0,-9,-19]},
+ jacket:{label:'Selubung kabel',sub:'Outer cable jacket',desc:'Selubung luar berwarna hitam yang melindungi penghantar di dalam kabel. Pada produk pre-wired, kabel bukan konektor lepas-pasang.',loc:'Belakang sensor',mat:'PVC/karet hitam',anchor:[1,-8,-27],offset:[0,-12,-37]},
+ brown:{label:'Kabel cokelat',sub:'Brown wire',desc:'Inti kabel cokelat. Pada banyak sensor DC tiga kabel, warna ini digunakan untuk suplai positif (+V). Selalu cocokkan dengan diagram pengawatan pada kode produk.',loc:'Inti kabel',mat:'Isolasi cokelat',anchor:[-5,-11,-43],offset:[-8,-15,-48]},
+ blue:{label:'Kabel biru',sub:'Blue wire',desc:'Inti kabel biru. Pada banyak sensor DC tiga kabel, warna ini digunakan untuk 0 V. Verifikasi standar dan diagram produk sebelum pemasangan.',loc:'Inti kabel',mat:'Isolasi biru',anchor:[0,-13,-45],offset:[0,-19,-52]},
+ black:{label:'Kabel hitam (output)',sub:'Black wire',desc:'Inti kabel hitam yang pada banyak sensor DC tiga kabel berfungsi sebagai keluaran sinyal. Jenis output (PNP/NPN) tidak boleh diasumsikan tanpa memeriksa kode produk.',loc:'Inti kabel',mat:'Isolasi hitam',anchor:[5,-11,-43],offset:[8,-15,-48]},
+ copper:{label:'Serabut tembaga',sub:'Copper strands',desc:'Serabut logam konduktor yang berada di dalam inti kabel. Ujung terbuka ditampilkan sebagai ilustrasi edukasi, bukan kondisi operasi normal.',loc:'Ujung kabel',mat:'Tembaga',anchor:[0,-15,-52],offset:[0,-23,-61]}
+};
+const list=document.getElementById('partList'),labelBox=document.getElementById('labels'),svg=document.getElementById('leaders'),NS='http://www.w3.org/2000/svg';
+const labelPositions={body:[.16,.32],bezel:[.15,.52],lens:[.16,.70],topCover:[.82,.16],sensitivity:[.82,.31],selector:[.83,.43],opLed:[.82,.56],stableLed:[.82,.68],gland:[.78,.82],jacket:[.57,.91],brown:[.25,.92],blue:[.43,.96],black:[.63,.92],copper:[.77,.97]};
+const labelEls={};
+Object.entries(parts).forEach(([id,p])=>{const b=document.createElement('button');b.className='part-btn';b.innerHTML=p.label+'<small>'+p.sub+'</small>';b.onclick=()=>selectPart(id);list.appendChild(b);p.button=b;const l=document.createElement('button');l.className='callout';l.textContent=p.label;l.onclick=()=>selectPart(id);labelBox.appendChild(l);labelEls[id]=l;});
+function selectPart(id){const p=parts[id];if(!p)return;state.selected=id;document.getElementById('partName').textContent=p.label;document.getElementById('partDesc').textContent=p.desc;document.getElementById('partLocation').textContent=p.loc;document.getElementById('partMaterial').textContent=p.mat;Object.entries(parts).forEach(([k,v])=>{v.button.classList.toggle('active',k===id);labelEls[k].classList.toggle('selected',k===id);});}
+function offset(id){const p=parts[id],t=state.explode;return [p.offset[0]*t,p.offset[1]*t,p.offset[2]*t];}
+function transform(v){let [x,y,z]=v;const a=state.yaw,c=Math.cos(a),s=Math.sin(a);let x1=x*c+z*s,z1=-x*s+z*c;const b=state.pitch,cb=Math.cos(b),sb=Math.sin(b);let y1=y*cb-z1*sb,z2=y*sb+z1*cb;return [x1,y1,z2];}
+function project(v){const q=transform(v),f=850*state.zoom,dist=125;const k=f/(dist-q[2]);return {x:canvas.clientWidth/2+q[0]*k,y:canvas.clientHeight/2-q[1]*k,z:q[2],k};}
+function colorShade(hex,factor){let r=0,g=0,b=0;if(/^#[0-9a-f]{6}$/i.test(hex)){const n=parseInt(hex.slice(1),16);r=(n>>16)&255;g=(n>>8)&255;b=n&255;}else{const m=String(hex).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);if(m){r=+m[1];g=+m[2];b=+m[3];}}r=Math.min(255,Math.max(0,r*factor));g=Math.min(255,Math.max(0,g*factor));b=Math.min(255,Math.max(0,b*factor));return `rgb(${r|0},${g|0},${b|0})`;}
+let commands=[];
+function addFace(id,verts,color){const pts=verts.map(project),depth=pts.reduce((s,p)=>s+p.z,0)/pts.length;commands.push({id,depth,draw(){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();let col=color;if(state.selected===id)col=colorShade(color,1.35);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=state.selected===id?'#8af4e8':'rgba(8,15,22,.62)';ctx.lineWidth=state.selected===id?2:1;ctx.stroke();}});}
+function cuboid(id,center,size,color){const [x,y,z]=center,[w,h,d]=size.map(v=>v/2);const v=[[-w,-h,-d],[w,-h,-d],[w,h,-d],[-w,h,-d],[-w,-h,d],[w,-h,d],[w,h,d],[-w,h,d]].map(a=>[a[0]+x,a[1]+y,a[2]+z]);const faces=[[0,1,2,3,0.64],[4,7,6,5,1.12],[0,4,5,1,.82],[3,2,6,7,1.22],[0,3,7,4,.76],[1,5,6,2,.94]];faces.forEach(f=>addFace(id,[v[f[0]],v[f[1]],v[f[2]],v[f[3]]],colorShade(color,f[4])));}
+function cylinder(id,center,r,len,axis,color,segments=24){const [cx,cy,cz]=center;let p0,p1;if(axis==='y'){p0=[cx,cy-len/2,cz];p1=[cx,cy+len/2,cz];}else if(axis==='x'){p0=[cx-len/2,cy,cz];p1=[cx+len/2,cy,cz];}else{p0=[cx,cy,cz-len/2];p1=[cx,cy,cz+len/2];}let ring0=[],ring1=[];for(let i=0;i<segments;i++){let a=i*Math.PI*2/segments,u,v;if(axis==='y'){u=Math.cos(a)*r;v=Math.sin(a)*r;ring0.push([cx+u,p0[1],cz+v]);ring1.push([cx+u,p1[1],cz+v]);}else if(axis==='x'){u=Math.cos(a)*r;v=Math.sin(a)*r;ring0.push([p0[0],cy+u,cz+v]);ring1.push([p1[0],cy+u,cz+v]);}else{u=Math.cos(a)*r;v=Math.sin(a)*r;ring0.push([cx+u,cy+v,p0[2]]);ring1.push([cx+u,cy+v,p1[2]]);}}for(let i=0;i<segments;i++){let j=(i+1)%segments;addFace(id,[ring0[i],ring0[j],ring1[j],ring1[i]],colorShade(color,i%3===0?1.13:.83));}addFace(id,ring0.slice().reverse(),colorShade(color,.73));addFace(id,ring1,colorShade(color,1.22));}
+function line3D(id,points,width,color){const ps=points.map(project),depth=ps.reduce((s,p)=>s+p.z,0)/ps.length;commands.push({id,depth,draw(){ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i].x,ps[i].y);const k=ps.reduce((s,p)=>s+p.k,0)/ps.length;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,width*k);ctx.stroke();ctx.lineWidth=Math.max(.5,width*k*.22);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.stroke();}});}
+function roundedBoxFace(id,c,size,color){cuboid(id,c,size,color);}
+function build(){commands=[];const off=id=>offset(id);const add=(id,p)=>[p[0]+off(id)[0],p[1]+off(id)[1],p[2]+off(id)[2]];
+ // Main rectangular PBT housing.
+ roundedBoxFace('body',[0,0,0],[18,30,22],'#252c34');
+ // Front bezel and optical window.
+ roundedBoxFace('bezel',add('bezel',[0,0,11.65]),[13,21,1.3],'#101820');
+ roundedBoxFace('lens',add('lens',[0,0,12.55]),[9.4,16.2,.65],'#090f15');
+ // Lens subtle reflection strip.
+ line3D('lens',[add('lens',[-2.7,4.8,12.95]),add('lens',[-2.7,-4.8,12.95])],.35,'rgba(135,175,198,.6)');
+ // Top control panel and controls.
+ roundedBoxFace('topCover',add('topCover',[0,15.25,0]),[14,.9,10],'#111a22');
+ cylinder('sensitivity',add('sensitivity',[-3.3,16.1,.8]),1.45,1.1,'y','#cbd2d8');
+ line3D('sensitivity',[add('sensitivity',[-3.3,16.7,.8]),add('sensitivity',[-3.3,16.8,1.9])],.35,'#17212a');
+ cylinder('selector',add('selector',[3.1,16.1,.8]),1.32,1.1,'y','#d7dce0');
+ line3D('selector',[add('selector',[3.1,16.72,.8]),add('selector',[3.8,16.75,1.4])],.35,'#18232d');
+ cylinder('opLed',add('opLed',[-4.25,16.05,-2.7]),.58,.45,'y','#ed8b2f',18);
+ cylinder('stableLed',add('stableLed',[4.25,16.05,-2.7]),.58,.45,'y','#48b77a',18);
+ // Cable gland, main black jacket, conductors and exposed copper ends.
+ cylinder('gland',add('gland',[0,-7.2,-11.9]),3.0,4.2,'z','#090d12');
+ const j=off('jacket');line3D('jacket',[[0,-7.2,-13.5],[.1,-7.5,-19],[.7,-8.1,-25],[1.2,-8.8,-31],[1.5,-9.4,-36]].map(p=>p.map((v,i)=>v+j[i])),3.7,'#090b0e');
+ const wireDefs=[['brown',[-.2,-8.4,-35.5],[-4,-10.2,-46],'#89471f'],['blue',[.5,-8.1,-35.5],[0,-12,-48],'#1682c6'],['black',[1.3,-7.9,-35.5],[4.1,-10.2,-46],'#080a0d']];
+ wireDefs.forEach(([id,start,end,col])=>{const o=off(id);const p=[start,[start[0]+(end[0]-start[0])*.35,start[1]+(end[1]-start[1])*.35,start[2]-4],end].map(v=>v.map((q,i)=>q+o[i]));line3D(id,p,1.15,col);const c=off('copper');if(state.explode>.55){const tip=p[p.length-1];for(let k=0;k<5;k++){const a=(k-2)*.22;line3D('copper',[[tip[0],tip[1],tip[2]],[tip[0]+a,tip[1]+.2,tip[2]-2.4]],.20,'#c17b46');}}});
+ // Highlight side mounting recesses with tiny dark circles on side face (x positive).
+ for(const yy of [-11,11]){cylinder('body',[9.05,yy,1],1.05,.18,'x','#111820',18);cylinder('body',[9.18,yy,1],.48,.19,'x','#070b10',18);}
+}
+function render(){const w=stage.clientWidth,h=stage.clientHeight;if(canvas.width!==Math.round(w*devicePixelRatio)||canvas.height!==Math.round(h*devicePixelRatio)){canvas.width=Math.round(w*devicePixelRatio);canvas.height=Math.round(h*devicePixelRatio);canvas.style.width=w+'px';canvas.style.height=h+'px';}ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,w,h);
+ // ground ellipse and soft shadow
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(w*.50,h*.77,Math.min(w*.24,210),Math.min(h*.045,28),-.08,0,Math.PI*2);ctx.fill();ctx.restore();
+ build();commands.sort((a,b)=>a.depth-b.depth);commands.forEach(c=>c.draw());drawLabels();}
+function drawLabels(){svg.setAttribute('viewBox',`0 0 ${stage.clientWidth} ${stage.clientHeight}`);svg.innerHTML='';Object.entries(parts).forEach(([id,p])=>{const el=labelEls[id];if(!state.labels){el.classList.add('hidden');return;}const a=offset(id),anchor=[p.anchor[0]+a[0],p.anchor[1]+a[1],p.anchor[2]+a[2]],q=project(anchor),[px,py]=labelPositions[id]||[.8,.5],x=px*stage.clientWidth,y=py*stage.clientHeight;el.classList.remove('hidden');el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('selected',state.selected===id);const ln=document.createElementNS(NS,'line');ln.setAttribute('x1',q.x);ln.setAttribute('y1',q.y);ln.setAttribute('x2',x);ln.setAttribute('y2',y);ln.setAttribute('class','leader');svg.appendChild(ln);const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);dot.setAttribute('r','3');dot.setAttribute('class','dot');svg.appendChild(dot);});}
+let previous=0;function loop(t){const dt=Math.min((t-previous)/1000,.05)||0;previous=t;const delta=state.targetExplode-state.explode;if(Math.abs(delta)>.001){state.explode+=Math.sign(delta)*Math.min(Math.abs(delta),dt*state.speed*1.35);}else state.explode=state.targetExplode;render();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+function toggleExplode(v){state.targetExplode=v?1:0;document.getElementById('explodeBtn').classList.toggle('active',v);document.getElementById('normalBtn').classList.toggle('active',!v);}
+document.getElementById('normalBtn').onclick=()=>toggleExplode(false);document.getElementById('explodeBtn').onclick=()=>toggleExplode(true);document.getElementById('assembleBtn').onclick=()=>toggleExplode(false);
+document.getElementById('leftBtn').onclick=()=>{state.yaw-=Math.PI/8;};document.getElementById('rightBtn').onclick=()=>{state.yaw+=Math.PI/8;};
+document.getElementById('resetBtn').onclick=()=>{state.yaw=-.52;state.pitch=.28;state.zoom=1;toggleExplode(false);selectPart('body');};
+document.getElementById('labelBtn').onclick=e=>{state.labels=!state.labels;e.currentTarget.textContent=state.labels?'Sembunyikan Label':'Tampilkan Label';};
+document.getElementById('exploreBtn').onclick=()=>document.getElementById('partList').scrollIntoView({behavior:'smooth',block:'nearest'});
+document.getElementById('speed').oninput=e=>{state.speed=Number(e.target.value);document.getElementById('speedVal').textContent=state.speed.toFixed(1)+'×';};
+// Drag rotates model; wheel zooms. This is a dependency-free 3D-style canvas scene.
+canvas.addEventListener('pointerdown',e=>{state.drag=true;state.pointerMoved=false;state.lastX=e.clientX;state.lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!state.drag)return;const dx=e.clientX-state.lastX,dy=e.clientY-state.lastY;if(Math.abs(dx)+Math.abs(dy)>2)state.pointerMoved=true;state.yaw+=dx*.009;state.pitch=Math.max(-.85,Math.min(.85,state.pitch+dy*.008));state.lastX=e.clientX;state.lastY=e.clientY;});canvas.addEventListener('pointerup',e=>{state.drag=false;});canvas.addEventListener('pointercancel',()=>state.drag=false);canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.65,Math.min(1.8,state.zoom*(e.deltaY>0?.92:1.08)));},{passive:false});
+selectPart('body');
+window.addEventListener('resize',render);
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const canvas=document.getElementById('photoSimCanvas');
+if(!canvas) return;
+const ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const st={distance:45,sensitivity:60,surface:'white',present:true,dirty:false,running:false,dir:1,last:0,t:0};
+const surfaces={
+ white:{name:'Putih matte',reflect:0.95,color:'#e8edf0',edge:'#ffffff'},
+ gray:{name:'Abu-abu matte',reflect:0.58,color:'#8b969f',edge:'#b9c4cc'},
+ black:{name:'Hitam matte',reflect:0.25,color:'#202932',edge:'#64717e'}
+};
+function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function model(){const s=surfaces[st.surface];const attenuation=Math.max(0.20,1-0.80*(st.distance/100));const dirtyFactor=st.dirty?0.52:1;const signal=st.present?s.reflect*attenuation*dirtyFactor*100:0;const threshold=35-st.sensitivity*0.25;const detected=st.present && signal>=threshold;return {signal,threshold,detected,s};}
+function roundedRect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.stroke()}}
+function draw(){
+ const w=canvas.clientWidth||800,h=canvas.clientHeight||360;ctx.clearRect(0,0,w,h);
+ const m=model();const cy=h*.49;const sensorX=Math.max(100,w*.15);const lensX=sensorX+84;const maxX=w-75;const targetX=st.present?lensX+((st.distance-5)/95)*(maxX-lensX):maxX;
+ // soft floor
+ const grad=ctx.createLinearGradient(0,h*.68,0,h);grad.addColorStop(0,'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,.24)');ctx.fillStyle=grad;ctx.fillRect(0,h*.65,w,h*.35);
+ // distance ruler
+ ctx.strokeStyle='rgba(220,237,249,.48)';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(lensX,cy+83);ctx.lineTo(maxX,cy+83);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#d9e7f2';ctx.font='11px Segoe UI,Arial';ctx.textAlign='center';ctx.fillText('Rentang demonstrasi', (lensX+maxX)/2,cy+101);
+ // sensor housing
+ roundedRect(ctx,sensorX-48,cy-53,132,106,13,'#202b35','#8799a8');
+ // top details
+ roundedRect(ctx,sensorX-21,cy-66,75,12,4,'#111a22','#667988');
+ // front bezel and lens
+ roundedRect(ctx,lensX-6,cy-31,20,62,5,'#0a1119','#74899b');
+ ctx.beginPath();ctx.ellipse(lensX+5,cy,10,23,0,0,Math.PI*2);ctx.fillStyle='#131e29';ctx.fill();ctx.strokeStyle='#8ca2b6';ctx.stroke();
+ // emitter and receiver apertures as conceptual positions
+ ctx.beginPath();ctx.arc(lensX+5,cy-10,3.4,0,Math.PI*2);ctx.fillStyle='#e8a24c';ctx.fill();
+ ctx.beginPath();ctx.arc(lensX+5,cy+10,3.4,0,Math.PI*2);ctx.fillStyle='#62d5b4';ctx.fill();
+ ctx.fillStyle='#dce8f3';ctx.textAlign='center';ctx.font='bold 11px Segoe UI,Arial';ctx.fillText('PHOTOELECTRIC',sensorX+16,cy+75);
+ ctx.font='10px Segoe UI,Arial';ctx.fillStyle='#a9bdcf';ctx.fillText('Pemancar + penerima',sensorX+16,cy+89);
+ // lens dirt visualization
+ if(st.dirty){ctx.fillStyle='rgba(177,150,105,.42)';ctx.beginPath();ctx.arc(lensX+5,cy,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f3d6a2';ctx.font='10px Segoe UI,Arial';ctx.fillText('Lensa kotor',sensorX+18,cy-80);}
+ // detection zone cone
+ const cone=ctx.createLinearGradient(lensX+12,0,targetX,0);cone.addColorStop(0,'rgba(244,167,75,.16)');cone.addColorStop(1,'rgba(244,167,75,.015)');ctx.beginPath();ctx.moveTo(lensX+12,cy-7);ctx.lineTo(targetX,cy-45);ctx.lineTo(targetX,cy+45);ctx.lineTo(lensX+12,cy+7);ctx.closePath();ctx.fillStyle=cone;ctx.fill();
+ // outgoing infrared ray (shown in visible color only for teaching)
+ ctx.save();ctx.setLineDash([10,8]);ctx.lineDashOffset=-st.t*.055;ctx.lineWidth=2.6;ctx.strokeStyle='rgba(248,174,82,.95)';ctx.beginPath();ctx.moveTo(lensX+12,cy);ctx.lineTo(st.present?targetX-15:maxX,cy);ctx.stroke();ctx.restore();
+ // return reflection if signal is measurable
+ if(m.detected){ctx.save();ctx.setLineDash([7,7]);ctx.lineDashOffset=st.t*.045;ctx.lineWidth=2.4;ctx.strokeStyle='rgba(83,222,175,.95)';ctx.beginPath();ctx.moveTo(targetX-15,cy+8);ctx.lineTo(lensX+12,cy+8);ctx.stroke();ctx.restore();
+   for(let i=0;i<3;i++){const px=lensX+18+((st.t*.06+i*55)%(Math.max(1,targetX-lensX-25)));ctx.beginPath();ctx.arc(px,cy,2.2,0,Math.PI*2);ctx.fillStyle='#ffca79';ctx.fill();}
+ }
+ // target object
+ if(st.present){const s=m.s;const tw=Math.min(48,Math.max(30,w*.055)),th=82;const tx=targetX-tw/2,ty=cy-th/2;
+  roundedRect(ctx,tx,ty,tw,th,5,s.color,s.edge);ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx+6,ty+9);ctx.lineTo(tx+6,ty+th-9);ctx.stroke();
+  ctx.fillStyle='#eff6fb';ctx.font='bold 11px Segoe UI,Arial';ctx.textAlign='center';ctx.fillText('OBJEK',targetX,ty-12);
+  ctx.fillStyle='#b9cad8';ctx.font='10px Segoe UI,Arial';ctx.fillText(s.name,targetX,ty+th+16);
+ } else {ctx.fillStyle='#b7c8d7';ctx.font='12px Segoe UI,Arial';ctx.textAlign='center';ctx.fillText('Tidak ada objek',maxX,cy-12);}
+ // labels and status on scene
+ ctx.textAlign='left';ctx.fillStyle='#f3c17f';ctx.font='bold 10px Segoe UI,Arial';ctx.fillText('CAHAYA IR DIKIRIM',lensX+20,cy-28);
+ ctx.fillStyle=m.detected?'#82e7c5':'#a8bac9';ctx.font='bold 10px Segoe UI,Arial';ctx.fillText(m.detected?'PANTULAN DITERIMA':'PANTULAN DI BAWAH AMBANG',lensX+20,cy+31);
+ // object distance callout
+ ctx.textAlign='center';ctx.fillStyle='#f2f7fb';ctx.font='bold 12px Segoe UI,Arial';ctx.fillText(st.present?st.distance+' cm':'—', (lensX+targetX)/2,cy+66);
+ // top legend
+ ctx.textAlign='left';ctx.font='10px Segoe UI,Arial';ctx.fillStyle='#ffc77f';ctx.fillText('— Cahaya dipancarkan',14,22);ctx.fillStyle='#72e1bd';ctx.fillText('— Cahaya pantul',160,22);
+ // Range scale ticks
+ for(let i=0;i<=5;i++){const x=lensX+(maxX-lensX)*i/5;ctx.strokeStyle='rgba(210,228,242,.4)';ctx.beginPath();ctx.moveTo(x,cy+78);ctx.lineTo(x,cy+88);ctx.stroke();ctx.fillStyle='#aebfd0';ctx.font='9px Segoe UI,Arial';ctx.textAlign='center';ctx.fillText((i*20)+'%',x,cy+116);}
+ // UI status
+ $('simDistanceValue').textContent=st.distance+' cm';$('simSensitivityValue').textContent=st.sensitivity+'%';$('simSignalValue').textContent=Math.round(m.signal)+'%';$('simSignalBar').style.width=Math.min(100,m.signal)+'%';
+ const stateBox=$('simState');stateBox.classList.toggle('detected',m.detected);stateBox.classList.toggle('idle',!m.detected);
+ $('simStateTitle').textContent=m.detected?'OBJEK TERDETEKSI':'OBJEK TIDAK TERDETEKSI';
+ $('simStateDesc').textContent=m.detected?'Pantulan cahaya yang diterima melewati ambang sensitivitas simulasi.':'Pantulan tidak cukup kuat, objek tidak ada, atau jarak terlalu jauh untuk pengaturan ini.';
+ $('simOutputState').textContent=m.detected?'ON':'OFF';$('simLedState').textContent=m.detected?'MENYALA':'PADAM';
+ $('simOutputDesc').textContent=m.detected?'Pada contoh NPN NO, transistor output aktif dan jalur OUT ditarik ke 0 V. Pastikan input PLC kompatibel dengan output NPN.':'Pada contoh NPN NO, transistor output tidak aktif (terbuka/high-impedance). Kondisi input PLC bergantung pada rangkaian antarmuka.';
+}
+function update(){st.distance=Number($('simDistance').value);st.sensitivity=Number($('simSensitivity').value);st.surface=$('simSurface').value;st.present=$('simTargetPresent').checked;st.dirty=$('simDirtyLens').checked;draw();}
+['simDistance','simSensitivity','simSurface','simTargetPresent','simDirtyLens'].forEach(id=>$(id).addEventListener('input',update));
+$('simRunBtn').addEventListener('click',()=>{st.running=true;$('simRunBtn').classList.add('active');});
+$('simPauseBtn').addEventListener('click',()=>{st.running=false;$('simRunBtn').classList.remove('active');});
+$('simResetBtn').addEventListener('click',()=>{st.running=false;st.distance=45;st.sensitivity=60;st.surface='white';st.present=true;st.dirty=false;st.t=0;st.dir=1;$('simDistance').value=45;$('simSensitivity').value=60;$('simSurface').value='white';$('simTargetPresent').checked=true;$('simDirtyLens').checked=false;$('simRunBtn').classList.remove('active');update();});
+let last=0;function tick(ts){const dt=Math.min((ts-last)/1000,.05)||0;last=ts;st.t+=dt*1000;if(st.running&&st.present){st.distance+=st.dir*dt*22;if(st.distance>=100){st.distance=100;st.dir=-1}else if(st.distance<=5){st.distance=5;st.dir=1} $('simDistance').value=Math.round(st.distance);update();}else{draw();}requestAnimationFrame(tick);}
+if(window.ResizeObserver){new ResizeObserver(resize).observe(canvas.parentElement)}else window.addEventListener('resize',resize);
+resize();requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>

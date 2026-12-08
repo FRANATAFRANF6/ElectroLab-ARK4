@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1422">
+  <title>ElectroAR Lab | Industrial Automation Learning</title>
+  <style>
+    :root {
+      --bg:#09111e; --panel:#101c2c; --panel2:#142338; --line:rgba(148,179,207,.16);
+      --text:#e8f1fa; --muted:#91a6bb; --blue:#29a9e8; --cyan:#35d0ce;
+      --green:#38c995; --amber:#f1b75a; --sidebar:270px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    button{font:inherit}
+    .app{height:100dvh;display:grid;grid-template-rows:66px 1fr;grid-template-columns:var(--sidebar) minmax(0,1fr);grid-template-areas:"top top" "side main"}
+    .topbar{grid-area:top;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(10,20,34,.96);z-index:20}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#147fc4,#27c6d1);display:grid;place-items:center;box-shadow:0 7px 22px #087fa944;flex:none}
+    .brand-mark svg{width:22px;height:22px}
+    .brand-name{font-weight:850;letter-spacing:.08em;font-size:16px;line-height:1.15}
+    .brand-name span{color:var(--cyan)}
+    .brand-sub{font-size:10px;color:var(--muted);letter-spacing:.13em;margin-top:4px;white-space:nowrap}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .top-chip{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:#bcd1e5;font-size:11px;display:flex;align-items:center;gap:7px;background:#101c2c}
+    .dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #38c99588}
+    .icon-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;color:#d4e2ef;background:#132238;display:grid;place-items:center;cursor:pointer}
+    .icon-btn:hover,.tool-btn:hover{border-color:#3b9dca;background:#18314b}
+    .mobile-menu{display:none}
+    .sidebar{grid-area:side;background:#0d1928;border-right:1px solid var(--line);padding:18px 13px 14px;overflow:auto;z-index:15}
+    .side-label{font-size:10px;font-weight:800;color:#718ba3;letter-spacing:.16em;padding:8px 11px 9px;text-transform:uppercase}
+    .nav-item,.nav-sub{width:100%;border:1px solid transparent;color:#b9c9d8;background:transparent;text-align:left;display:flex;align-items:center;gap:11px;border-radius:11px;padding:10px 11px;margin:3px 0;cursor:pointer;font-size:12px;line-height:1.35;transition:.16s}
+    .nav-item:hover,.nav-sub:hover{background:#14263b;color:white}
+    .nav-item.active,.nav-sub.active{background:linear-gradient(90deg,#123b59,#142f49);border-color:#23658c;color:#e8f8ff;box-shadow:inset 3px 0 #36c7dd}
+    .nav-item svg,.nav-sub svg{width:17px;height:17px;flex:none;color:#80aeca}
+    .nav-sub{font-size:11px;padding:9px 10px 9px 38px;margin:2px 0}
+    .nav-group{margin-top:4px}
+    .group-heading{display:flex;justify-content:space-between;align-items:center;padding-right:9px}
+    .group-heading .side-label{padding-bottom:5px}
+    .side-pill{font-size:9px;color:#85b8d3;background:#15334a;border:1px solid #28516c;border-radius:999px;padding:3px 7px}
+    .side-card{margin:20px 5px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#11263b,#101c2c)}
+    .side-card-title{font-size:11px;font-weight:750;margin-bottom:5px}
+    .side-card p{font-size:10px;line-height:1.55;color:var(--muted);margin:0}
+    .main{grid-area:main;min-width:0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 80% 0%,#12314a33,transparent 38%),var(--bg)}
+    .mainbar{height:58px;min-height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;background:#0b1726c9}
+    .crumb{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;min-width:0}
+    .crumb strong{color:#e4f1fb;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .module-tools{display:none;gap:7px;flex:none}
+    .tool-btn{border:1px solid var(--line);border-radius:9px;background:#122238;color:#c9d9e7;padding:7px 10px;font-size:10px;cursor:pointer;display:flex;align-items:center;gap:6px}
+    .tool-btn svg{width:14px;height:14px}
+    .content{position:relative;flex:1;min-height:0;overflow:hidden}
+    .home{height:100%;overflow:auto;padding:clamp(18px,3vw,34px);}
+    .hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,42px);border:1px solid #2a5772;border-radius:22px;background:linear-gradient(115deg,#102b43 0%,#102236 55%,#102c3a 100%);min-height:230px;display:flex;align-items:center}
+    .hero:after{content:"";position:absolute;width:360px;height:360px;right:-80px;top:-160px;border-radius:50%;border:1px solid #49c9dc26;box-shadow:0 0 0 35px #49c9dc0b,0 0 0 75px #49c9dc08,0 0 0 115px #49c9dc05}
+    .hero-content{position:relative;z-index:1;max-width:650px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#79dce8;font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:22px;height:2px;background:var(--cyan)}
+    h1{font-size:clamp(25px,4vw,41px);line-height:1.12;margin:13px 0 11px;letter-spacing:-.035em}
+    h1 span{color:#46c8df}
+    .hero p{font-size:13px;color:#b4c9da;line-height:1.7;margin:0;max-width:570px}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+    .hero-tag{font-size:10px;color:#c6deed;background:#ffffff0a;border:1px solid #ffffff1b;border-radius:999px;padding:6px 10px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:27px 0 13px;gap:10px}
+    .section-head h2{font-size:15px;margin:0;font-weight:800}
+    .section-head p{font-size:10px;color:var(--muted);margin:5px 0 0}
+    .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .module-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#12243a,#0e1a2a);padding:17px;min-width:0;display:flex;flex-direction:column;gap:11px;transition:transform .18s,border-color .18s,background .18s}
+    .module-card:hover{transform:translateY(-2px);border-color:#347ea4;background:linear-gradient(145deg,#17324b,#102238)}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .card-icon{height:39px;width:39px;border-radius:12px;background:#1a405b;color:#7ed7e8;display:grid;place-items:center}
+    .card-icon svg{width:21px;height:21px}
+    .status{font-size:9px;color:#82d8bd;background:#13372f;border:1px solid #276b59;padding:4px 8px;border-radius:999px;white-space:nowrap}
+    .module-card h3{font-size:13px;margin:0;line-height:1.35}
+    .module-card p{font-size:11px;color:var(--muted);line-height:1.55;margin:0;min-height:34px}
+    .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:5px}
+    .card-type{font-size:9px;color:#829bb1}
+    .open-card{border:1px solid #286489;background:#123450;color:#a9e7f5;font-size:10px;font-weight:750;border-radius:9px;padding:8px 11px;cursor:pointer}
+    .open-card:hover{background:#175078;color:white}
+    .integration-note{margin-top:15px;border:1px dashed #31536e;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:#10203377}
+    .integration-note svg{width:19px;height:19px;color:#e9b968;flex:none}
+    .integration-note strong{font-size:11px;display:block;margin-bottom:4px}
+    .integration-note p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
+    .frame-wrap{display:none;position:absolute;inset:0;background:#0b1422}
+    .frame-wrap.active{display:block}
+    #moduleFrame{width:100%;height:100%;border:0;display:block;background:#0b1422}
+    .frame-loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0b1422;color:#a9bfce;font-size:12px;z-index:2;pointer-events:none}
+    .frame-loading.show{display:flex}
+    .loading-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:9px;box-shadow:0 0 14px var(--cyan)}
+    .footer-note{padding:13px 2px 2px;color:#647e95;font-size:9px;line-height:1.5}
+    .mobile-overlay{display:none}
+    @media(max-width:850px){:root{--sidebar:235px}.topbar{padding:0 13px}.top-chip{display:none}.module-grid{gap:10px}}
+    @media(max-width:680px){
+      .app{grid-template-columns:1fr;grid-template-areas:"top" "main";grid-template-rows:60px 1fr}
+      .topbar{padding:0 12px}.brand-mark{height:34px;width:34px}.brand-name{font-size:14px}.brand-sub{font-size:8px}
+      .mobile-menu{display:grid}.sidebar{position:fixed;top:60px;bottom:0;left:0;width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s;box-shadow:18px 0 40px #0007}
+      .sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:60px 0 0;background:#0008;z-index:14}
+      .mainbar{height:49px;min-height:49px;padding:0 12px}.tool-btn{padding:7px 8px;font-size:9px}.home{padding:14px}.hero{min-height:205px;border-radius:17px}.hero p{font-size:11px}.module-grid{grid-template-columns:1fr}.module-card{padding:14px}.section-head{margin-top:20px}
+    }
+    @media(max-width:390px){.tool-label{display:none}.tool-btn{width:31px;height:31px;justify-content:center;padding:0}.crumb{font-size:10px}.hero-tags{gap:5px}.hero-tag{font-size:9px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Buka navigasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM1 8h3m-3 8h3m16-8h3m-3 8h3M8 1v3m8-3v3m-8 16v3m8-3v3"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ELECTRO<span>AR</span> LAB</div>
+        <div class="brand-sub">INDUSTRIAL AUTOMATION LEARNING PLATFORM</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="top-chip"><span class="dot"></span> MODUL PEMBELAJARAN LOKAL</div>
+      <button class="icon-btn" id="homeBtn" title="Kembali ke Beranda" aria-label="Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-label">Navigasi Utama</div>
+    <button class="nav-item active" data-home="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
+      Beranda
+    </button>
+    <div class="nav-group">
+      <div class="group-heading"><div class="side-label">Materi 1</div><span class="side-pill">PLC</span></div>
+      <button class="nav-sub" data-module="plc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM1 8h3m-3 8h3m16-8h3m-3 8h3"/></svg>
+        Omron SYSMAC CP1H – 3D Studio
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="group-heading"><div class="side-label">Materi 2</div><span class="side-pill">SENSOR & AKTUATOR</span></div>
+      <button class="nav-sub" data-module="inductive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>
+        Inductive Proximity Sensor
+      </button>
+      <button class="nav-sub" data-module="photoelectric">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h4m10 0h4M7 8l5 4-5 4M12 4l5 8-5 8"/></svg>
+        Photoelectric Sensor
+      </button>
+      <button class="nav-sub" data-module="solenoid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3 8h4m10 0h4M3 16h4m10 0h4M12 2v3m0 14v3"/></svg>
+        Solenoid Valve 5/2
+      </button>
+      <button class="nav-sub" data-module="cylinder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h13a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H3zM19 12h4M6 8V5m8 3V5m-8 11v3m8-3v3"/></svg>
+        Silinder Pneumatik
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="side-label">Tahap Pengembangan</div>
+      <button class="nav-sub" data-coming="integration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8.5 8 2 7m5-7-2 7M9 6h6"/></svg>
+        Integrasi Sistem Otomasi
+      </button>
+    </div>
+    <div class="side-card">
+      <div class="side-card-title">Tentang ElectroAR Lab</div>
+      <p>Media pembelajaran Teknik Otomasi Industri untuk mempelajari PLC, sensor, aktuator, instalasi, dan prinsip kerja sistem otomasi.</p>
+    </div>
+  </aside>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <main class="main">
+    <div class="mainbar">
+      <div class="crumb"><span>ElectroAR Lab</span><span>›</span><strong id="pageTitle">Beranda</strong></div>
+      <div class="module-tools" id="moduleTools">
+        <button class="tool-btn" id="reloadModule" title="Muat ulang modul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg><span class="tool-label">Muat ulang</span></button>
+        <button class="tool-btn" id="newTabModule" title="Buka modul di tab baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg><span class="tool-label">Tab baru</span></button>
+        <button class="tool-btn" id="fullscreenModule" title="Layar penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span class="tool-label">Layar penuh</span></button>
+      </div>
+    </div>
+    <div class="content" id="contentArea">
+      <section class="home" id="homeView">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow">Interactive vocational learning</div>
+            <h1>Belajar Otomasi Industri<br>melalui <span>Visualisasi 3D</span></h1>
+            <p>Jelajahi komponen PLC, sensor, dan aktuator melalui model tiga dimensi, penjelasan interaktif, serta simulasi proses kerja. Pilih materi di bawah atau melalui navigasi samping.</p>
+            <div class="hero-tags"><span class="hero-tag">3D Component Explorer</span><span class="hero-tag">Exploded View</span><span class="hero-tag">Working Simulation</span><span class="hero-tag">AR-ready modules</span></div>
+          </div>
+        </div>
+        <div class="section-head"><div><h2>Materi Pembelajaran</h2><p>Pilih modul yang ingin dipelajari.</p></div><span class="side-pill">5 MODUL TERSEDIA</span></div>
+        <div class="module-grid">
+          <article class="module-card">
+            <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM1 8h3m16 0h3m-3 8h3m-19 0h3"/></svg></div><span class="status">Tersedia</span></div>
+            <h3>Materi 1 — Pemrograman PLC dan Sistem Otomasi Industri</h3>
+            <p>Eksplorasi PLC Omron SYSMAC CP1H, komponen internal, siklus scan, dan simulasi input-output.</p>
+            <div class="card-foot"><span class="card-type">3D PLC STUDIO</span><button class="open-card" data-module="plc">Buka Materi →</button></div>
+          </article>
+          <article class="module-card">
+            <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></div><span class="status">Tersedia</span></div>
+            <h3>Materi 2.1 — Inductive Proximity Sensor</h3>
+            <p>Mengenali bagian sensor induktif, tampilan terurai, dan prinsip pendeteksian benda logam.</p>
+            <div class="card-foot"><span class="card-type">3D COMPONENT STUDIO</span><button class="open-card" data-module="inductive">Buka Materi →</button></div>
+          </article>
+          <article class="module-card">
+            <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h4m10 0h4M7 8l5 4-5 4M12 4l5 8-5 8"/></svg></div><span class="status">Tersedia</span></div>
+            <h3>Materi 2.2 — Photoelectric Sensor</h3>
+            <p>Eksplorasi komponen sensor fotoelektrik dan simulasi pendeteksian objek menggunakan cahaya.</p>
+            <div class="card-foot"><span class="card-type">3D & SIMULASI</span><button class="open-card" data-module="photoelectric">Buka Materi →</button></div>
+          </article>
+          <article class="module-card">
+            <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3 8h4m10 0h4M3 16h4m10 0h4"/></svg></div><span class="status">Tersedia</span></div>
+            <h3>Materi 2.3 — Solenoid Valve 5/2</h3>
+            <p>Memahami bagian katup, posisi spool, jalur pneumatik, dan simulasi perpindahan aliran udara.</p>
+            <div class="card-foot"><span class="card-type">3D & SIMULASI</span><button class="open-card" data-module="solenoid">Buka Materi →</button></div>
+          </article>
+          <article class="module-card">
+            <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h13a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H3zM19 12h4M6 8V5m8 3V5m-8 11v3m8-3v3"/></svg></div><span class="status">Tersedia</span></div>
+            <h3>Materi 2.4 — Silinder Pneumatik</h3>
+            <p>Mengenali konstruksi silinder kerja ganda, komponen internal, serta gerak extend dan retract.</p>
+            <div class="card-foot"><span class="card-type">3D & SIMULASI</span><button class="open-card" data-module="cylinder">Buka Materi →</button></div>
+          </article>
+        </div>
+        <div class="integration-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8.5 8 2 7m5-7-2 7M9 6h6"/></svg>
+          <div><strong>Pengembangan selanjutnya: Integrasi Sistem Otomasi</strong><p>Setelah masing-masing modul selesai direvisi, seluruh komponen akan dihubungkan dalam satu visualisasi proses conveyor penyortiran barang otomatis.</p></div>
+        </div>
+        <div class="footer-note">ElectroAR Lab — Media pembelajaran proyek Kelompok 4. Modul ditampilkan dari file terpisah agar fungsi dan kode setiap materi tetap terjaga.</div>
+      </section>
+      <div class="frame-wrap" id="frameWrap">
+        <div class="frame-loading" id="frameLoading"><span class="loading-dot"></span> Memuat modul pembelajaran...</div>
+        <iframe id="moduleFrame" title="Modul pembelajaran ElectroAR" allow="camera; microphone; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+  const MODULES = {
+    plc: {title:'Materi 1 — PLC Omron SYSMAC CP1H', src:'materi-1/plc-omron-cp1h.html'},
+    inductive: {title:'Materi 2.1 — Inductive Proximity Sensor', src:'materi-2/inductive-proximity-sensor.html'},
+    photoelectric: {title:'Materi 2.2 — Photoelectric Sensor', src:'materi-2/photoelectric-sensor.html'},
+    solenoid: {title:'Materi 2.3 — Solenoid Valve 5/2', src:'materi-2/solenoid-valve.html'},
+    cylinder: {title:'Materi 2.4 — Silinder Pneumatik', src:'materi-2/silinder-pneumatik.html'}
+  };
+  const $ = (id)=>document.getElementById(id);
+  const frame=$('moduleFrame'), home=$('homeView'), wrap=$('frameWrap'), tools=$('moduleTools'), title=$('pageTitle'), loading=$('frameLoading');
+  let current=null, loadTimer=null;
+  function setActive(key){
+    document.querySelectorAll('[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===key));
+    document.querySelectorAll('[data-home]').forEach(el=>el.classList.toggle('active',!key));
+  }
+  function openModule(key, updateHash=true){
+    const m=MODULES[key]; if(!m) return;
+    current=key; home.style.display='none'; wrap.classList.add('active'); tools.style.display='flex';
+    title.textContent=m.title; setActive(key); loading.classList.add('show');
+    if(updateHash) history.pushState({module:key},'',`#${key}`);
+    clearTimeout(loadTimer); loadTimer=setTimeout(()=>loading.classList.remove('show'),9000);
+    frame.onload=()=>{clearTimeout(loadTimer);loading.classList.remove('show')};
+    frame.src=m.src;
+    closeMobileNav();
+  }
+  function goHome(updateHash=true){
+    current=null; frame.src='about:blank'; wrap.classList.remove('active'); home.style.display='block'; tools.style.display='none'; title.textContent='Beranda'; setActive(null);
+    if(updateHash) history.pushState({module:null},'','#');
+    closeMobileNav();
+  }
+  function closeMobileNav(){$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('show')}
+  document.querySelectorAll('[data-module]').forEach(el=>el.addEventListener('click',()=>openModule(el.dataset.module)));
+  document.querySelectorAll('[data-home]').forEach(el=>el.addEventListener('click',()=>goHome()));
+  $('homeBtn').addEventListener('click',()=>goHome());
+  $('reloadModule').addEventListener('click',()=>{if(current)openModule(current,false)});
+  $('newTabModule').addEventListener('click',()=>{if(current)window.open(MODULES[current].src,'_blank','noopener')});
+  $('fullscreenModule').addEventListener('click',async()=>{try{if(!document.fullscreenElement) await $('contentArea').requestFullscreen();else await document.exitFullscreen()}catch(e){alert('Mode layar penuh tidak tersedia di browser ini.')}});
+  $('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+  $('mobileOverlay').addEventListener('click',closeMobileNav);
+  document.querySelectorAll('[data-coming]').forEach(el=>el.addEventListener('click',()=>alert('Halaman integrasi sistem otomasi akan dibuat setelah modul PLC dan sensor-aktuator selesai direvisi.')));
+  window.addEventListener('popstate',()=>{const key=location.hash.slice(1);if(MODULES[key])openModule(key,false);else goHome(false)});
+  const initial=location.hash.slice(1);if(MODULES[initial])openModule(initial,false);
+</script>
+</body>
+</html>

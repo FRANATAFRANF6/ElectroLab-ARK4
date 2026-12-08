@@ -1,0 +1,32 @@
+PANDUAN SINGKAT GITHUB PAGES - ELECTROAR LAB
+
+1. Buat repository baru di GitHub, misalnya: electroar-lab
+2. Ekstrak ElectroAR_Lab_GitHub_Pages.zip
+3. Salin ISI folder ElectroAR_Lab_Integrasi ke root repository.
+   Pastikan index.html ada tepat di root, tidak di dalam folder tambahan.
+4. Commit dan push ke branch main.
+5. Buka repository > Settings > Pages.
+6. Build and deployment > Source: Deploy from a branch.
+7. Branch: main. Folder: /(root). Klik Save.
+8. Tunggu deployment selesai. Buka URL yang muncul pada bagian Pages.
+
+STRUKTUR YANG BENAR:
+repository/
+  index.html
+  .nojekyll
+  README.md
+  materi-1/
+    plc-omron-cp1h.html
+  materi-2/
+    inductive-proximity-sensor.html
+    photoelectric-sensor.html
+    solenoid-valve.html
+    silinder-pneumatik.html
+
+PENTING:
+- Jangan hanya upload index.html.
+- Jangan ubah nama folder/file kecuali path di index.html ikut diperbarui.
+- GitHub Pages membuat website dapat diakses publik.
+- Fitur kamera AR membutuhkan HTTPS dan izin kamera dari browser.
+- Beberapa modul memuat CDN, jadi koneksi internet diperlukan.
+- Tidak perlu memasukkan node_modules atau server backend.

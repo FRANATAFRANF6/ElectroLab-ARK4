@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Solenoid Valve 4V210-08 — 3D Exploded View & Simulasi 5/2</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2d;--panel2:#172438;--line:#293a51;--text:#e8eef7;--muted:#9aabc0;--cyan:#5fd2e5;--green:#7bd6a2;--amber:#f3bb67;--red:#f17b82;--steel:#aeb8c3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#08111e,#111c2e 55%,#0a1321);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:22px clamp(16px,4vw,40px) 16px;border-bottom:1px solid var(--line);background:#0b1422d9;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1380px;margin:auto}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--cyan);text-transform:uppercase;font-weight:700}.title{font-size:clamp(21px,3vw,30px);font-weight:760;letter-spacing:-.03em;margin:3px 0}.sub{color:var(--muted);font-size:13px}.modeltag{border:1px solid #41627b;color:#a7dce7;padding:7px 11px;border-radius:999px;font-size:12px;white-space:nowrap}
+main{max-width:1380px;margin:22px auto;padding:0 clamp(12px,3vw,28px) 44px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:#132237;border:1px solid var(--line);color:var(--muted);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:#164457;border-color:#287b91;color:#e8fcff}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:16px;align-items:stretch}.panel{background:linear-gradient(160deg,#142237,#101a2a);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px #0002}.panelhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.panelhead h2{font-size:15px;margin:0}.hint{color:var(--muted);font-size:12px}.canvaswrap{position:relative;background:radial-gradient(ellipse at 50% 42%,#2b3b50 0,#19283a 45%,#0e1928 100%);min-height:470px}.canvaswrap canvas{width:100%;height:470px;display:block;touch-action:none}#overlayCanvas{position:absolute;inset:0;pointer-events:none}.badge3d{position:absolute;top:12px;left:13px;background:#07111dcc;border:1px solid #435a72;border-radius:8px;padding:6px 9px;font-size:11px;color:#d4e4f4;pointer-events:none}.canvasfoot{padding:10px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.controls{padding:14px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}button{font:inherit}.btn{border:1px solid #3a5069;background:#1a2a40;color:#dce8f5;padding:9px 12px;border-radius:9px;cursor:pointer;transition:.15s;font-size:12px;font-weight:650}.btn:hover{border-color:#64bdd0;background:#203a50}.btn.primary{background:#176176;border-color:#318ca1;color:white}.btn.active{background:#19546a;border-color:#5bc1d5;color:white}.btn:disabled{opacity:.45;cursor:not-allowed}.speed{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-left:auto}.speed input{width:104px}
+.side{padding:16px}.side h3{margin:0 0 8px;font-size:16px}.side p{margin:0;color:#b4c3d5}.partlist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}.partbtn{text-align:left;border:1px solid #31445d;background:#142238;color:#dce7f4;border-radius:9px;padding:9px;font-size:12px;cursor:pointer}.partbtn small{display:block;color:#91a6bc;margin-top:2px}.partbtn.selected{border-color:var(--cyan);background:#164054}.infoBox{margin-top:14px;padding:13px;border-radius:11px;background:#0c1726;border:1px solid #30465f;min-height:148px}.infoBox .kicker{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--cyan);font-weight:700}.infoBox h4{margin:5px 0 6px;font-size:14px}.infoBox p{font-size:12px;color:#b7c6d7}.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.spec{padding:9px;background:#0d1929;border:1px solid #263950;border-radius:9px}.spec span{display:block;color:var(--muted);font-size:10px}.spec b{font-size:12px}
+.simgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(275px,.8fr);gap:16px}.simsvg{width:100%;display:block;background:radial-gradient(ellipse at center,#1a2b40,#0d1725);min-height:390px}.simcontrols{padding:16px}.state{padding:13px;border:1px solid var(--line);border-radius:11px;background:#0c1929;margin:10px 0}.state strong{display:block;font-size:14px}.state p{color:var(--muted);font-size:12px;margin:5px 0 0}.routebox{padding:12px;border-radius:10px;background:#0d1929;border:1px solid #2a4058;margin-top:10px}.routebox h4{margin:0 0 8px;font-size:13px}.route{font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:5px 0;color:#b4c5d7}.route.on{color:#78dbb1;font-weight:700}.caution{padding:12px;border:1px solid #69552d;background:#30271670;color:#e8d3a5;border-radius:10px;font-size:12px;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.textpanel{padding:16px}.textpanel h3{margin:0 0 10px;font-size:15px}.textpanel p,.textpanel li{font-size:13px;color:#b8c8da}.textpanel ul{padding-left:18px;margin:8px 0}.portgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.port{padding:10px 6px;text-align:center;border:1px solid #2d435e;border-radius:9px;background:#0d1929}.port b{display:block;color:#a7dfeb;font-size:13px}.port small{display:block;color:#91a7bf;font-size:10px}
+footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-size:11px}.flow{stroke-dasharray:9 8;animation:flow 1s linear infinite}.inactive{display:none}@keyframes flow{to{stroke-dashoffset:-34}}.route-line{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.muted-line{stroke:#53677e;stroke-width:3;fill:none}.simlabel{font:12px system-ui;fill:#e4edf6}.simtiny{font:10px system-ui;fill:#9db0c5}
+@media(max-width:900px){.grid,.simgrid{grid-template-columns:1fr}.canvaswrap,.canvaswrap canvas{min-height:390px;height:390px}.two{grid-template-columns:1fr}.side{padding:14px}.speed{margin-left:0}}
+@media(max-width:520px){.modeltag{display:none}.partlist{grid-template-columns:1fr 1fr}.controls .btn{flex:1}.canvaswrap,.canvaswrap canvas{height:340px;min-height:340px}.portgrid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== Rev 2: isometric 3D pneumatic simulation ===== */
+.sim3d-panel{margin-bottom:16px}
+.sim3d-stage{position:relative;background:radial-gradient(ellipse at 54% 38%,#263a50 0%,#17283b 50%,#0b1625 100%);overflow:hidden}
+.sim3d-stage svg{width:100%;height:auto;min-height:350px;display:block;touch-action:pan-y}
+.sim3d-caption{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 15px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.sim3d-legend{display:flex;gap:12px;flex-wrap:wrap}.legend-item{display:inline-flex;gap:6px;align-items:center}.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sim3d-label{font:700 12px system-ui;fill:#eaf4ff;letter-spacing:.04em}.sim3d-small{font:11px system-ui;fill:#a9bdd0}.sim3d-port{font:700 10px system-ui;fill:#e6f4ff;text-anchor:middle}
+.sim3d-flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 11;opacity:0;transition:opacity .35s ease;animation:simAir 1.8s linear infinite}
+.sim3d-flow.active{opacity:1}.sim3d-tube{fill:none;stroke:#26394d;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.sim3d-tube-inner{fill:none;stroke:#70849a;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#sim3dSpool{transition:transform .82s cubic-bezier(.22,.78,.24,1)}
+#sim3dPiston{transition:transform 1.25s cubic-bezier(.22,.78,.24,1) .14s}
+#sim3dRod{transition:transform 1.25s cubic-bezier(.22,.78,.24,1) .14s}
+#sim3dSpring{transition:transform .86s cubic-bezier(.22,.78,.24,1)}
+#sim3dCoilGlow{transition:opacity .4s ease}
+#sim3dSpring{transform-box:fill-box;transform-origin:left center}
+#sim3dCoilGlow{opacity:.12}
+#sim3dCoilGlow.energized{opacity:.72}
+@keyframes simAir{to{stroke-dashoffset:-42}}
+#piston,#rod{transition:transform 1.1s cubic-bezier(.22,.78,.24,1) .12s}
+#posLeft,#posRight{transition:fill .35s ease,stroke .35s ease}
+.sim3d-status{position:absolute;left:14px;top:12px;border:1px solid #49627e;background:#081321d9;border-radius:8px;padding:7px 10px;font-size:11px;color:#dcecf8;pointer-events:none}
+.sim3d-note{padding:10px 14px;color:#a7b9cc;font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:720px){.sim3d-stage svg{min-height:260px}.sim3d-caption{font-size:11px}.sim3d-status{font-size:10px}}
+
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="eyebrow">ElectroAR • Materi 2</div><div class="title">Solenoid Valve — 3D Exploded View & Simulasi</div><div class="sub">Katup pneumatik 5/2, satu solenoid, pegas balik • Media pembelajaran instalasi aktuator industri</div></div><div class="modeltag">Acuan bentuk: AirTAC 4V200 Series</div></div></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="model">Model 3D & Exploded View</button><button class="tab" data-tab="sim">Simulasi Kerja Katup 5/2</button><button class="tab" data-tab="info">Spesifikasi & Bagian</button></div>
+<section id="model" class="view active">
+<div class="grid">
+ <div class="panel">
+  <div class="panelhead"><h2>Model Solenoid Valve 4V210-08 • Interaktif</h2><span class="hint">Drag untuk memutar • Scroll untuk zoom</span></div>
+  <div class="canvaswrap"><canvas id="glcanvas" aria-label="Model 3D solenoid valve"></canvas><canvas id="overlayCanvas" aria-hidden="true"></canvas><div class="badge3d" id="modeBadge">TAMPILAN NORMAL</div></div>
+  <div class="controls">
+   <button class="btn primary" id="normalBtn">Tampilan Normal</button><button class="btn" id="explodeBtn">Exploded View</button><button class="btn" id="assembleBtn">Susun Kembali</button><button class="btn" id="labelsBtn">Sembunyikan Label</button><button class="btn" id="leftBtn">↶ Putar</button><button class="btn" id="rightBtn">Putar ↷</button><button class="btn" id="resetBtn">Reset</button>
+   <label class="speed">Kecepatan <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><span id="speedValue">1.0×</span></label>
+  </div><div class="canvasfoot">Visualisasi 3D edukatif berbasis WebGL. Detail internal disederhanakan dan bukan model CAD manufaktur.</div>
+ </div>
+ <aside class="panel side"><h3>Component Explorer</h3><p>Pilih bagian untuk melihat nama dan fungsinya. Mode exploded membantu memperlihatkan susunan komponen.</p>
+  <div class="partlist" id="partList"></div>
+  <div class="infoBox" id="partInfo"><div class="kicker">Pilih komponen</div><h4>Belum ada bagian dipilih</h4><p>Pilih salah satu nama komponen di atas atau klik label pada model.</p></div>
+  <div class="specs"><div class="spec"><span>Jenis katup</span><b>5 port / 2 posisi</b></div><div class="spec"><span>Penggerak</span><b>1 solenoid + pegas</b></div><div class="spec"><span>Koil acuan</span><b>DC 24 V</b></div><div class="spec"><span>Material body</span><b>Aluminium alloy</b></div></div>
+ </aside>
+</div>
+</section>
+<section id="sim" class="view">
+<div class="panel sim3d-panel">
+ <div class="panelhead"><h2>Simulasi 3D Katup 5/2 dan Silinder Kerja Ganda</h2><span class="hint">Koil ON/OFF mengubah posisi spool, aliran udara, dan gerak piston</span></div>
+ <div class="sim3d-stage">
+  <div class="sim3d-status" id="sim3dStatus">KONDISI NORMAL • KOIL OFF</div>
+  <svg id="sim3dSvg" viewBox="0 0 1100 500" role="img" aria-label="Visualisasi isometrik 3D solenoid valve 5 per 2 dan silinder pneumatik">
+   <defs>
+    <linearGradient id="s3Metal" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#eef3f7"/><stop offset=".22" stop-color="#b8c5d0"/><stop offset=".55" stop-color="#718296"/><stop offset=".78" stop-color="#d2dbe3"/><stop offset="1" stop-color="#66788b"/></linearGradient>
+    <linearGradient id="s3MetalDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#75899d"/><stop offset=".5" stop-color="#34495f"/><stop offset="1" stop-color="#192a3d"/></linearGradient>
+    <linearGradient id="s3Blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#80dff1"/><stop offset=".5" stop-color="#2485a9"/><stop offset="1" stop-color="#14506e"/></linearGradient>
+    <linearGradient id="s3Coil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#536273"/><stop offset=".35" stop-color="#202d3b"/><stop offset="1" stop-color="#101923"/></linearGradient>
+    <linearGradient id="s3Cylinder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce5ec"/><stop offset=".28" stop-color="#8799aa"/><stop offset=".52" stop-color="#33475b"/><stop offset=".78" stop-color="#9eafbf"/><stop offset="1" stop-color="#42566b"/></linearGradient>
+    <linearGradient id="s3Air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#314e68"/><stop offset="1" stop-color="#16283b"/></linearGradient>
+    <filter id="s3Shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+    <marker id="s3ArrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#54d5e8"/></marker>
+    <marker id="s3ArrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#f0b86e"/></marker>
+   </defs>
+   <!-- subtle technical floor -->
+   <path d="M20 420L1080 420M70 455L1025 455M150 390L270 475M340 390L460 475M530 390L650 475M720 390L840 475M910 390L1030 475" stroke="#7f9ab4" stroke-opacity=".11" stroke-width="1" fill="none"/>
+   <ellipse cx="590" cy="414" rx="420" ry="26" fill="#030914" opacity=".45" filter="url(#s3Shadow)"/>
+   <text x="38" y="45" class="sim3d-label">SISTEM PNEUMATIK • 5/2 SINGLE SOLENOID SPRING RETURN</text>
+   <text x="38" y="66" class="sim3d-small">Visualisasi isometrik edukatif — bukan gambar manufaktur</text>
+
+   <!-- Pneumatic tubes are behind the cylinder and valve -->
+   <path class="sim3d-tube" d="M450 284C525 220 630 176 744 180"/><path class="sim3d-tube-inner" d="M450 284C525 220 630 176 744 180"/>
+   <path class="sim3d-tube" d="M510 284C650 260 790 240 940 180"/><path class="sim3d-tube-inner" d="M510 284C650 260 790 240 940 180"/>
+   <path class="sim3d-tube" d="M570 284C570 345 545 392 520 426"/><path class="sim3d-tube-inner" d="M570 284C570 345 545 392 520 426"/>
+   <path class="sim3d-tube" d="M630 284C650 345 695 392 730 426"/><path class="sim3d-tube-inner" d="M630 284C650 345 695 392 730 426"/>
+   <path id="sim3dFlowA" class="sim3d-flow" stroke="#54d5e8" d="M450 284C525 220 630 176 744 180" marker-end="url(#s3ArrowCyan)"/>
+   <path id="sim3dFlowB" class="sim3d-flow" stroke="#54d5e8" d="M510 284C650 260 790 240 940 180" marker-end="url(#s3ArrowCyan)"/>
+   <path id="sim3dExhaustR" class="sim3d-flow" stroke="#f0b86e" d="M570 284C570 345 545 392 520 426" marker-end="url(#s3ArrowAmber)"/>
+   <path id="sim3dExhaustS" class="sim3d-flow" stroke="#f0b86e" d="M630 284C650 345 695 392 730 426" marker-end="url(#s3ArrowAmber)"/>
+   <path id="sim3dSupply" class="sim3d-flow active" stroke="#54d5e8" d="M180 355C260 355 300 358 348 326C365 314 380 297 390 284" marker-end="url(#s3ArrowCyan)"/>
+
+   <!-- FRL / air supply module -->
+   <g id="sim3dFRL">
+    <path d="M70 300L92 286L205 286L184 300Z" fill="#71869a" stroke="#aabac8"/>
+    <rect x="70" y="300" width="114" height="82" rx="8" fill="url(#s3MetalDark)" stroke="#94a9bb" stroke-width="2"/>
+    <path d="M184 300L205 286V366L184 382Z" fill="#26394d" stroke="#738aa0"/>
+    <rect x="104" y="316" width="43" height="39" rx="6" fill="#0e1a28" stroke="#8da2b6"/>
+    <circle cx="125" cy="335" r="13" fill="none" stroke="#c0cfdb" stroke-width="2"/><path d="M125 335L133 326" stroke="#f0c276" stroke-width="2.5"/>
+    <path d="M82 382V394M171 382V394" stroke="#aebdca" stroke-width="6" stroke-linecap="round"/>
+    <text x="126" y="414" class="sim3d-small" text-anchor="middle">FRL / SUPLAI</text>
+   </g>
+
+   <!-- Double acting cylinder, isometric housing with a cutaway window -->
+   <g id="sim3dCylinder">
+    <text x="834" y="98" class="sim3d-label" text-anchor="middle">SILINDER KERJA GANDA</text>
+    <path d="M715 145L737 129H1000L978 145Z" fill="#d9e2e9" stroke="#f1f5f8" stroke-width="1.3"/>
+    <rect x="715" y="145" width="263" height="105" rx="16" fill="url(#s3Cylinder)" stroke="#d4dee7" stroke-width="2"/>
+    <path d="M978 145L1000 129V232L978 250Z" fill="#53697e" stroke="#b5c3cf" stroke-width="2"/>
+    <path d="M715 161Q700 197 715 235" fill="none" stroke="#eff4f8" stroke-width="5" opacity=".65"/>
+    <rect x="727" y="164" width="237" height="67" rx="8" fill="#142638" fill-opacity=".74" stroke="#8297aa" stroke-width="1.5"/>
+    <path d="M727 164H964" stroke="#e8f0f5" stroke-opacity=".55" stroke-width="3"/>
+    <!-- ports on cylinder caps -->
+    <g><ellipse cx="744" cy="145" rx="14" ry="6" fill="#25394d" stroke="#c0cfdb"/><ellipse cx="744" cy="141" rx="9" ry="4" fill="#56cbe0"/><text x="744" y="119" class="sim3d-small" text-anchor="middle">A</text></g>
+    <g><ellipse cx="940" cy="145" rx="14" ry="6" fill="#25394d" stroke="#c0cfdb"/><ellipse cx="940" cy="141" rx="9" ry="4" fill="#eab66e"/><text x="940" y="119" class="sim3d-small" text-anchor="middle">B</text></g>
+    <!-- piston and rod move as one assembly -->
+    <g id="sim3dPiston">
+      <rect x="770" y="168" width="17" height="60" rx="3" fill="url(#s3Metal)" stroke="#e7eef4" stroke-width="1.5"/>
+      <rect x="782" y="190" width="246" height="16" rx="7" fill="url(#s3Metal)" stroke="#e4edf4" stroke-width="1.2"/>
+      <ellipse cx="1028" cy="198" rx="7" ry="8" fill="#d9e2e9" stroke="#f4f7fa"/>
+      <path d="M791 174V222" stroke="#62778b" stroke-width="2" opacity=".8"/>
+    </g>
+    <path d="M715 250L737 235H1000L978 250Z" fill="#30465b" stroke="#71869a"/>
+    <path d="M735 250V263M956 250V263" stroke="#8ca0b3" stroke-width="8" stroke-linecap="round"/>
+    <text id="sim3dCylinderState" x="845" y="291" class="sim3d-label" text-anchor="middle">RETRACT</text>
+   </g>
+
+   <!-- Solenoid valve body, isometric block -->
+   <g id="sim3dValve">
+    <!-- coil assembly -->
+    <g id="sim3dCoilGroup">
+     <ellipse id="sim3dCoilGlow" cx="270" cy="299" rx="76" ry="64" fill="#f6b94e" opacity=".12" filter="url(#s3Shadow)"/>
+     <path d="M205 266L224 251H315L296 266Z" fill="#697b8e" stroke="#9daebe"/>
+     <rect x="205" y="266" width="91" height="115" rx="8" fill="url(#s3Coil)" stroke="#8094a8" stroke-width="2"/>
+     <path d="M296 266L315 251V365L296 381Z" fill="#101b28" stroke="#63778b" stroke-width="2"/>
+     <rect x="222" y="280" width="57" height="86" rx="5" fill="#263849" stroke="#586f85"/>
+     <path d="M230 285V360M239 283V362M248 283V362M257 283V362M266 285V360" stroke="#a66e48" stroke-width="2" opacity=".45"/>
+     <!-- connector plug -->
+     <path d="M236 250L249 239H288L275 250Z" fill="#596b7e" stroke="#aab8c5"/>
+     <rect x="236" y="224" width="39" height="26" rx="4" fill="#111c28" stroke="#7f91a3" stroke-width="1.5"/>
+     <path d="M245 230H266M245 236H266" stroke="#9baaba" stroke-width="2"/>
+    </g>
+    <!-- pilot/armature shaft -->
+    <path d="M294 311H353V350H294Z" fill="url(#s3MetalDark)" stroke="#95a8ba"/>
+    <rect x="326" y="320" width="48" height="22" rx="8" fill="url(#s3Metal)" stroke="#e7edf2"/>
+    <!-- valve body isometric shell -->
+    <path d="M350 281L375 261H675L650 281Z" fill="#d1dce5" stroke="#eef3f7" stroke-width="1.5"/>
+    <rect x="350" y="281" width="300" height="112" rx="7" fill="url(#s3MetalDark)" stroke="#b3c1ce" stroke-width="2"/>
+    <path d="M650 281L675 261V370L650 393Z" fill="#263a4e" stroke="#8196aa" stroke-width="1.5"/>
+    <!-- front cutaway window -->
+    <rect x="371" y="304" width="253" height="63" rx="8" fill="#0a1724" fill-opacity=".88" stroke="#8da3b6" stroke-width="1.5"/>
+    <path d="M378 310H616" stroke="#cbd7e1" stroke-opacity=".22" stroke-width="2"/>
+    <!-- moving spool inside valve -->
+    <g id="sim3dSpool">
+     <rect x="393" y="328" width="190" height="17" rx="8" fill="url(#s3Metal)" stroke="#e9f0f5" stroke-width="1"/>
+     <rect x="413" y="319" width="28" height="35" rx="5" fill="#8497a9" stroke="#d7e1e9"/>
+     <rect x="475" y="319" width="28" height="35" rx="5" fill="#8497a9" stroke="#d7e1e9"/>
+     <rect x="537" y="319" width="28" height="35" rx="5" fill="#8497a9" stroke="#d7e1e9"/>
+     <path d="M399 336H580" stroke="#f6fbff" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <!-- top port bosses -->
+    <g>
+     <g transform="translate(390 281)"><ellipse cy="0" rx="16" ry="7" fill="#25394c" stroke="#d0dae3"/><ellipse cy="-3" rx="10" ry="4" fill="#54cfe4"/></g>
+     <g transform="translate(450 281)"><ellipse cy="0" rx="16" ry="7" fill="#25394c" stroke="#d0dae3"/><ellipse cy="-3" rx="10" ry="4" fill="#54cfe4"/></g>
+     <g transform="translate(510 281)"><ellipse cy="0" rx="16" ry="7" fill="#25394c" stroke="#d0dae3"/><ellipse cy="-3" rx="10" ry="4" fill="#54cfe4"/></g>
+     <g transform="translate(570 281)"><ellipse cy="0" rx="16" ry="7" fill="#25394c" stroke="#d0dae3"/><ellipse cy="-3" rx="10" ry="4" fill="#54cfe4"/></g>
+     <g transform="translate(630 281)"><ellipse cy="0" rx="16" ry="7" fill="#25394c" stroke="#d0dae3"/><ellipse cy="-3" rx="10" ry="4" fill="#54cfe4"/></g>
+    </g>
+    <!-- return spring and end piece -->
+    <g id="sim3dSpring">
+     <path d="M650 325L660 314L670 336L680 314L690 336L700 314L710 336L720 325" stroke="#e5bd79" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+     <rect x="720" y="311" width="19" height="28" rx="4" fill="url(#s3MetalDark)" stroke="#91a4b7"/>
+    </g>
+    <!-- manual override and base -->
+    <circle cx="343" cy="354" r="9" fill="#d96e70" stroke="#ffd1d0" stroke-width="2"/>
+    <path d="M368 393L390 377H661L640 393Z" fill="#53687c" stroke="#a6b6c4"/><rect x="368" y="393" width="272" height="15" rx="3" fill="#263b50" stroke="#788da1"/>
+    <text x="500" y="432" class="sim3d-label" text-anchor="middle">SOLENOID VALVE 5/2</text>
+    <text x="256" y="408" class="sim3d-small" text-anchor="middle">KOIL 24 VDC</text>
+   </g>
+
+   <!-- Port / air path captions -->
+   <text x="390" y="255" class="sim3d-port">P(1)</text><text x="450" y="255" class="sim3d-port">A(2)</text><text x="510" y="255" class="sim3d-port">B(4)</text><text x="570" y="255" class="sim3d-port">R(3)</text><text x="630" y="255" class="sim3d-port">S(5)</text>
+   <text x="390" y="465" class="sim3d-small" text-anchor="middle">SUPLAI</text><text x="625" y="465" class="sim3d-small" text-anchor="middle">EXHAUST</text>
+   <text x="743" y="323" class="sim3d-small">PORT A → SISI CAP</text><text x="900" y="340" class="sim3d-small">PORT B → SISI ROD</text>
+   <g transform="translate(40 474)"><circle r="5" fill="#54d5e8"/><text x="12" y="4" class="sim3d-small">Jalur suplai / kerja aktif</text><circle cx="190" r="5" fill="#f0b86e"/><text x="202" y="4" class="sim3d-small">Jalur buang (exhaust)</text></g>
+  </svg>
+ </div>
+ <div class="sim3d-caption"><span>Model isometrik memperlihatkan bentuk valve dan silinder, gerak spool, piston, serta jalur udara.</span><span class="sim3d-legend"><span class="legend-item"><i class="legend-dot" style="background:#54d5e8"></i>Suplai/kerja</span><span class="legend-item"><i class="legend-dot" style="background:#f0b86e"></i>Exhaust</span></span></div>
+ <div class="sim3d-note">Gerakan ditampilkan secara halus untuk membantu memahami perubahan posisi. Bentuk internal dan jalur udara disederhanakan sebagai media pembelajaran, bukan representasi CAD atau animasi manufaktur.</div>
+</div>
+
+<div class="simgrid">
+ <div class="panel"><div class="panelhead"><h2>Skema 2D jalur port dan posisi katup</h2><span class="hint">Referensi hubungan P, A, B, R, dan S</span></div>
+ <svg class="simsvg" id="simSvg" viewBox="0 0 920 430" role="img" aria-label="Diagram simulasi solenoid valve 5 per 2 dan silinder kerja ganda">
+  <defs>
+   <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57cde2"/></marker>
+   <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e7ad63"/></marker>
+  </defs>
+  <text x="35" y="32" class="simlabel">SUMBER UDARA TERKOMPRESI</text><rect x="40" y="55" width="135" height="75" rx="10" fill="#1d344c" stroke="#52708b" stroke-width="2"/><circle cx="83" cy="92" r="18" fill="none" stroke="#a9bacb" stroke-width="3"/><path d="M83 92l10-10" stroke="#a9bacb" stroke-width="3"/><text x="110" y="88" class="simtiny">FRL /</text><text x="110" y="103" class="simtiny">regulator</text>
+  <path d="M175 92H280V292H405" class="muted-line"/><path id="supplyFlow" d="M175 92H280V292H405" class="route-line flow" stroke="#57cde2" marker-end="url(#arrCyan)"/>
+  <text x="285" y="75" class="simtiny">Udara tekan • P(1)</text>
+  <text x="405" y="57" class="simlabel">KATUP ARAH 5/2</text>
+  <rect x="360" y="100" width="300" height="190" rx="8" fill="#17283c" stroke="#7c91a7" stroke-width="2"/>
+  <rect id="posLeft" x="365" y="106" width="145" height="178" fill="#20374e" stroke="#6c839c" stroke-width="2"/>
+  <rect id="posRight" x="510" y="106" width="145" height="178" fill="#142337" stroke="#465d76" stroke-width="2"/>
+  <text x="437" y="124" text-anchor="middle" class="simtiny">POSISI A</text><text x="582" y="124" text-anchor="middle" class="simtiny">POSISI B</text>
+  <!-- 5/2 route symbols in both states -->
+  <path d="M392 160L476 228M476 160L392 228" stroke="#a9bdd0" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M538 160L622 228M622 160L538 228" stroke="#a9bdd0" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M437 228V250M582 228V250" stroke="#a9bdd0" stroke-width="4"/>
+  <text x="437" y="267" class="simtiny" text-anchor="middle">P→A / B→S</text><text x="582" y="267" class="simtiny" text-anchor="middle">P→B / A→R</text>
+  <text x="348" y="185" class="simtiny" text-anchor="end">SOL</text><path d="M350 180h10l9-12 9 24 9-24 9 24 9-12h10" stroke="#e8b866" stroke-width="2.4" fill="none"/>
+  <text x="670" y="185" class="simtiny">SPRING</text><path d="M660 180h9l8-12 8 24 8-24 8 24 8-12h9" stroke="#e8b866" stroke-width="2.4" fill="none"/>
+  <!-- ports -->
+  <circle cx="405" cy="100" r="7" fill="#57cde2"/><circle cx="615" cy="100" r="7" fill="#57cde2"/>
+  <circle cx="405" cy="290" r="7" fill="#e7ad63"/><circle cx="510" cy="290" r="7" fill="#e7ad63"/><circle cx="615" cy="290" r="7" fill="#e7ad63"/>
+  <text x="405" y="88" class="simtiny" text-anchor="middle">A(2)</text><text x="615" y="88" class="simtiny" text-anchor="middle">B(4)</text>
+  <text x="405" y="315" class="simtiny" text-anchor="middle">R(3)</text><text x="510" y="315" class="simtiny" text-anchor="middle">P(1)</text><text x="615" y="315" class="simtiny" text-anchor="middle">S(5)</text>
+  <!-- lines to cylinder -->
+  <path d="M405 100V63H745V150" class="muted-line"/><path d="M615 100V82H850V150" class="muted-line"/>
+  <path id="aToCyl" d="M405 100V63H745V150" class="route-line flow" stroke="#57cde2"/>
+  <path id="bToCyl" d="M615 100V82H850V150" class="route-line flow" stroke="#e7ad63"/>
+  <!-- exhausts -->
+  <path d="M405 290V365H340" class="muted-line"/><path d="M615 290V365H680" class="muted-line"/>
+  <path id="exhaustR" d="M405 290V365H340" class="route-line flow" stroke="#e7ad63" marker-end="url(#arrAmber)"/>
+  <path id="exhaustS" d="M615 290V365H680" class="route-line flow" stroke="#e7ad63" marker-end="url(#arrAmber)"/>
+  <text x="330" y="388" class="simtiny">R(3) • Exhaust</text><text x="672" y="388" class="simtiny">S(5) • Exhaust</text>
+  <!-- cylinder -->
+  <text x="790" y="32" class="simlabel" text-anchor="middle">SILINDER KERJA GANDA</text>
+  <rect x="730" y="150" width="165" height="95" rx="12" fill="#263b50" stroke="#aab9c7" stroke-width="3"/>
+  <rect x="742" y="162" width="140" height="71" rx="4" fill="#101d2b" stroke="#5c748b" stroke-width="2"/>
+  <rect id="piston" x="760" y="163" width="15" height="69" fill="#8c9aaa" stroke="#dce6ee" stroke-width="2"/>
+  <rect id="rod" x="775" y="190" width="105" height="14" rx="5" fill="#c3cbd3"/>
+  <path d="M745 150V135M850 150V135" stroke="#97aabd" stroke-width="5"/>
+  <text x="745" y="122" class="simtiny" text-anchor="middle">Port A</text><text x="850" y="122" class="simtiny" text-anchor="middle">Port B</text>
+  <text id="cylStatus" x="812" y="275" class="simlabel" text-anchor="middle">Silinder: RETRACT</text>
+  <text x="455" y="410" class="simtiny" text-anchor="middle">Diagram prinsip 5/2 • posisi dan jalur mengikuti konfigurasi yang ditetapkan pada simulasi ini</text>
+ </svg>
+ <div class="canvasfoot">Skema 2D ini melengkapi visualisasi isometrik 3D di atas dengan penamaan port dan hubungan aliran secara lebih sederhana.</div>
+ </div>
+ <aside class="panel simcontrols"><h3>Kontrol Simulasi</h3><p class="hint">Aktifkan atau matikan koil untuk melihat perpindahan spool dan perubahan jalur udara.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="btn primary" id="coilOn">Koil ON • 24 VDC</button><button class="btn" id="coilOff">Koil OFF</button></div>
+  <div class="state" id="stateCard"><strong id="stateTitle">Koil OFF — pegas menahan posisi awal</strong><p id="stateDesc">Udara P(1) dialirkan ke B(4), sedangkan A(2) dibuang melalui R(3). Silinder berada pada posisi tarik (retract).</p></div>
+  <div class="routebox"><h4>Jalur udara aktif</h4><div class="route" id="routeOne">P(1) → B(4) • Suplai ke sisi B</div><div class="route" id="routeTwo">A(2) → R(3) • Sisi A ke exhaust</div><div class="route" id="routeThree">S(5) • Tertutup</div></div>
+  <div class="caution"><b>Catatan keselamatan:</b> ini simulasi edukatif. Gunakan tekanan, tegangan koil, koneksi port, dan prosedur sesuai datasheet katup serta rangkaian keselamatan sebelum praktik fisik. Jangan menghubungkan koil langsung ke output PLC tanpa memeriksa rating/driver.</div>
+ </aside>
+</div>
+<div class="two">
+ <div class="panel textpanel"><h3>Fungsi lima port pneumatik</h3><div class="portgrid"><div class="port"><b>P (1)</b><small>Suplai udara</small></div><div class="port"><b>A (2)</b><small>Kerja 1</small></div><div class="port"><b>B (4)</b><small>Kerja 2</small></div><div class="port"><b>R (3)</b><small>Exhaust A</small></div><div class="port"><b>S (5)</b><small>Exhaust B</small></div></div><p>Katup 5/2 memiliki lima port dan dua posisi kerja. Dua port kerja A dan B menghubungkan katup ke dua sisi silinder kerja ganda.</p></div>
+ <div class="panel textpanel"><h3>Prinsip kerja singkat</h3><ul><li><b>Koil OFF:</b> pegas mengembalikan spool ke posisi normal.</li><li><b>Koil ON:</b> medan elektromagnet menarik armature/pilot sehingga spool berpindah.</li><li>Perpindahan spool mengubah hubungan suplai udara, port kerja, dan exhaust.</li><li>Ketika suplai listrik dilepas, pegas mengembalikan katup ke posisi normal pada konfigurasi single-solenoid spring-return.</li></ul></div>
+</div>
+</section>
+<section id="info" class="view">
+ <div class="two" style="margin-top:0">
+  <div class="panel textpanel"><h3>Spesifikasi acuan AirTAC 4V200 Series</h3><p>Model pembelajaran menggunakan acuan konfigurasi 4V210-08, 5 port / 2 posisi, single solenoid dengan spring return. Varian koil yang dijadikan contoh adalah DC 24 V. Kode pemesanan lengkap tetap harus dicocokkan dengan jenis terminal dan ulir port yang tersedia.</p><ul><li>Media kerja: udara terkompresi yang disaring 40 μm.</li><li>Tekanan kerja: 0,15–0,8 MPa.</li><li>Tekanan uji: 1,2 MPa.</li><li>Ukuran port utama masuk/keluar: 1/4 inci; exhaust 1/8 inci untuk varian -08.</li><li>Bahan body: aluminium alloy.</li><li>Koil DC 24 V: konsumsi 3,0 W, toleransi DC ±10%.</li><li>Proteksi koil: IP65 (DIN 40050), kelas isolasi B.</li><li>Waktu aktivasi: ≤0,05 s (nilai katalog).</li></ul></div>
+  <div class="panel textpanel"><h3>Bagian yang ditampilkan pada Exploded View</h3><ul><li>Electrical connector / DIN plug — sambungan listrik koil.</li><li>Coil nut — mengunci rakitan koil.</li><li>Solenoid coil — menghasilkan medan elektromagnet saat diberi tegangan.</li><li>Armature / pilot assembly — meneruskan gaya elektromagnet ke mekanisme pilot.</li><li>Valve body — rumah katup dan jalur udara.</li><li>Spool — mengubah hubungan antarport.</li><li>Spool O-ring / seal — membantu penyekatan antarbagian.</li><li>Return spring — mengembalikan spool saat koil tidak aktif.</li><li>Manual override — pengoperasian manual untuk pengujian/penyetelan.</li><li>End cover / bottom cover — penutup dan penahan rakitan.</li></ul></div>
+ </div>
+ <div class="panel textpanel" style="margin-top:16px"><h3>Catatan penggunaan model</h3><p>Model 3D adalah representasi pembelajaran yang disederhanakan berdasarkan struktur dan daftar komponen seri AirTAC 4V200. Bentuk, urutan internal, ukuran, jenis konektor, posisi port, dan kode terminal dapat berbeda sesuai varian. Jangan gunakan model ini sebagai gambar manufaktur atau panduan pembongkaran/perakitan servis tanpa gambar teknik resmi untuk unit yang sebenarnya.</p><p>Hubungan port simulasi ditetapkan sebagai berikut: saat koil ON, P(1)→A(2) dan B(4)→S(5); saat koil OFF, P(1)→B(4) dan A(2)→R(3). Cocokkan orientasi posisi normal dengan simbol pneumatik yang tercetak pada unit yang digunakan.</p></div>
+</section>
+</main>
+<footer>Media pembelajaran interaktif • Kelompok 4 — Work Based Learning • Materi 2: Instalasi Sensor dan Aktuator Industri. WebGL membutuhkan dukungan browser. Jika layar model tidak tampil, pastikan Chrome mengizinkan akselerasi grafis.</footer>
+<script>
+// ------- Minimal WebGL renderer (no external library) -------
+const canvas=document.getElementById('glcanvas');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:true})||canvas.getContext('experimental-webgl');
+let fallbackCtx=null; if(!gl) fallbackCtx=canvas.getContext('2d');
+let glReady=false, program=null, buffers=[]; let yaw=-0.58,pitch=0.36,zoom=1.25, exploded=0, showLabels=true, speed=1, selected='body';
+const components=[
+{id:'connector',name:'Connector / DIN Plug',short:'Sambungan listrik',desc:'Konektor listrik menghubungkan sumber tegangan ke koil solenoid. Bentuk konektor bergantung varian electrical entry yang dipilih. Pada model ini ditampilkan sebagai plug DIN edukatif.',location:'Di atas rakitan koil',material:'Polimer teknik dan kontak logam (visualisasi)'},
+{id:'coilnut',name:'Coil Nut',short:'Pengunci koil',desc:'Mur koil menahan rakitan koil agar tetap terpasang pada bagian penggerak elektromagnet. Bentuk dan ukuran detail mengikuti varian katup.',location:'Di sekitar dudukan koil',material:'Logam'},
+{id:'coil',name:'Solenoid Coil',short:'Koil elektromagnet',desc:'Ketika koil diberi tegangan yang sesuai, arus menghasilkan medan magnet yang menggerakkan armature/pilot. Pastikan tegangan koil cocok dengan label unit; contoh acuan di sini adalah DC 24 V.',location:'Satu sisi valve body',material:'Kumparan tembaga berisolasi dalam rumah koil'},
+{id:'armature',name:'Armature / Pilot Assembly',short:'Penggerak pilot',desc:'Bagian bergerak yang dipengaruhi medan elektromagnet. Gerakannya mengendalikan mekanisme pilot untuk menggeser spool pada katup tipe pilot-operated.',location:'Di antara koil dan body',material:'Logam feromagnetik dan komponen pilot'},
+{id:'body',name:'Valve Body',short:'Rumah dan jalur udara',desc:'Rumah katup dari aluminium alloy. Di dalamnya terdapat jalur port dan ruang spool yang mengarahkan udara ke port kerja atau exhaust.',location:'Bagian tengah katup',material:'Aluminium alloy'},
+{id:'spool',name:'Spool',short:'Pengarah aliran',desc:'Spool bergeser di dalam bore valve body. Posisi spool mengubah koneksi P, A, B, R, dan S. Ini adalah prinsip inti katup arah 5/2.',location:'Di dalam valve body',material:'Logam dengan elemen penyekat'},
+{id:'seal',name:'Spool O-ring / Seal',short:'Penyekat',desc:'Seal membantu mencegah kebocoran internal di antara jalur udara. Bentuk dan jumlah aktual harus mengikuti gambar struktur varian katup.',location:'Mengelilingi spool',material:'Elastomer'},
+{id:'spring',name:'Return Spring',short:'Pegas balik',desc:'Pada konfigurasi single-solenoid spring-return, pegas mengembalikan mekanisme spool ke posisi normal ketika koil tidak diberi energi.',location:'Sisi berlawanan dari penggerak solenoid',material:'Baja pegas'},
+{id:'override',name:'Manual Override',short:'Pengoperasian manual',desc:'Tombol/penekan manual dipakai untuk pengujian atau penyetelan sesuai petunjuk pabrikan. Jangan mengoperasikan tanpa memahami kondisi tekanan dan keselamatan mesin.',location:'Di sisi rakitan pilot',material:'Logam dan/atau polimer'},
+{id:'bottomcover',name:'Bottom Cover',short:'Penutup bagian bawah',desc:'Penutup bawah menutup sisi bawah rakitan valve body dan menjadi bagian dari struktur penahan. Bentuk dan detail pengikat mengikuti varian katup.',location:'Di bawah valve body',material:'Aluminium alloy (model edukatif)'},
+{id:'endcover',name:'End Cover',short:'Penutup ujung',desc:'Penutup ujung berada di sisi akhir valve body dan menutup area mekanisme spool/pegas sesuai konstruksi katup.',location:'Di sisi ujung valve body',material:'Logam'}
+];
+const info=document.getElementById('partInfo');
+function selectPart(id){selected=id;const c=components.find(x=>x.id===id);if(!c)return;document.querySelectorAll('.partbtn').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));info.innerHTML=`<div class="kicker">Informasi komponen</div><h4>${c.name}</h4><p><b>${c.short}</b><br>${c.desc}</p><p style="margin-top:8px"><b>Lokasi:</b> ${c.location}<br><b>Material:</b> ${c.material}</p>`;draw();}
+const plist=document.getElementById('partList');components.forEach(c=>{let b=document.createElement('button');b.className='partbtn';b.dataset.id=c.id;b.innerHTML=`${c.name}<small>${c.short}</small>`;b.onclick=()=>selectPart(c.id);plist.appendChild(b)});
+const VSHADER=`attribute vec3 aPos;attribute vec3 aNormal;attribute vec4 aColor;uniform mat4 uMvp;uniform mat4 uRot;uniform vec3 uOffset;varying vec3 vNormal;varying vec4 vColor;void main(){vec4 p=vec4(aPos+uOffset,1.0);gl_Position=uMvp*p;vNormal=mat3(uRot)*aNormal;vColor=aColor;}`;
+const FSHADER=`precision mediump float;varying vec3 vNormal;varying vec4 vColor;uniform vec3 uLight;uniform float uSelected;void main(){vec3 n=normalize(vNormal);float d=max(dot(n,normalize(uLight)),0.0);float light=0.48+0.52*d;vec3 col=vColor.rgb*light;if(uSelected>0.5){col=mix(col,vec3(0.30,0.85,1.0),0.14);}gl_FragColor=vec4(col,vColor.a);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function initGL(){if(!gl)return false;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VSHADER));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FSHADER));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);glReady=true;return true}catch(e){console.error(e);return false}}
+function perspective(fov,aspect,near,far){let f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0])}
+function lookAt(eye,center,up){let z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
+function matMul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function rotY(a){let c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])}
+function rotX(a){let c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function norm(a){let l=Math.hypot(...a)||1;return a.map(v=>v/l)}
+function hexColor(h,a=1){let n=parseInt(h.replace('#',''),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255,a]}
+function meshData(){let meshes=[];function add(id,offset,verts,faces,color,alpha=1){let p=[],n=[],c=[];for(let f of faces){let a=verts[f[0]],b=verts[f[1]],cc=verts[f[2]],nn=norm(cross(sub(b,a),sub(cc,a)));for(let ix of f){p.push(...verts[ix]);n.push(...nn);c.push(...hexColor(color,alpha));}}meshes.push({id,offset,positions:new Float32Array(p),normals:new Float32Array(n),colors:new Float32Array(c),count:p.length/3});}
+function box(id,center,size,color,alpha=1,ex=[0,0,0]){let [x,y,z]=center,[sx,sy,sz]=size;let v=[[-sx/2,-sy/2,-sz/2],[sx/2,-sy/2,-sz/2],[sx/2,sy/2,-sz/2],[-sx/2,sy/2,-sz/2],[-sx/2,-sy/2,sz/2],[sx/2,-sy/2,sz/2],[sx/2,sy/2,sz/2],[-sx/2,sy/2,sz/2]].map(q=>[q[0]+x,q[1]+y,q[2]+z]);let f=[[0,2,1,0,3,2],[4,5,6,4,6,7],[0,1,5,0,5,4],[3,7,6,3,6,2],[0,4,7,0,7,3],[1,2,6,1,6,5]];let tri=[];f.forEach(q=>{tri.push([q[0],q[1],q[2]],[q[3],q[4],q[5]])});add(id,ex,v,tri,color,alpha)}
+function cyl(id,center,axis,len,r,color,ex=[0,0,0],segments=20){let [cx,cy,cz]=center,v=[],faces=[];for(let end=0;end<2;end++){for(let i=0;i<segments;i++){let a=i*2*Math.PI/segments;let u=Math.cos(a)*r,w=Math.sin(a)*r;if(axis==='x')v.push([cx+(end?len/2:-len/2),cy+u,cz+w]);else if(axis==='y')v.push([cx+u,cy+(end?len/2:-len/2),cz+w]);else v.push([cx+u,cy+w,cz+(end?len/2:-len/2)]);}}for(let i=0;i<segments;i++){let j=(i+1)%segments;faces.push([i,j,segments+j],[i,segments+j,segments+i]);faces.push([0,i,j]);faces.push([segments,segments+j,segments+i]);}add(id,ex,v,faces,color,1)}
+function hexNut(id,x,y,z,width,thick,color,ex){let v=[];for(let side=0;side<2;side++)for(let i=0;i<6;i++){let a=i*Math.PI/3;v.push([x+(side?thick/2:-thick/2),y+Math.cos(a)*width/2,z+Math.sin(a)*width/2]);}let f=[];for(let i=0;i<6;i++){let j=(i+1)%6;f.push([i,j,6+j],[i,6+j,6+i]);}add(id,ex,v,f,color,1);cyl(id,[x,y,z],'x',thick*.98,width*.19,'#293644',ex,16)}
+function spring(id,x1,x2,y,z,r,color,ex){let verts=[],faces=[],N=120,M=7,turns=7,wire=.027;for(let i=0;i<=N;i++){let t=i/N,a=t*turns*2*Math.PI,pt=[x1+(x2-x1)*t,y+Math.cos(a)*r,z+Math.sin(a)*r],tan=norm([x2-x1,-r*turns*2*Math.PI*Math.sin(a),r*turns*2*Math.PI*Math.cos(a)]),rad=norm([0,Math.cos(a),Math.sin(a)]),n1=norm(sub(rad,tan.map(v=>v*dot(rad,tan)))),n2=norm(cross(tan,n1));for(let j=0;j<M;j++){let b=j*2*Math.PI/M;verts.push([pt[0]+wire*(Math.cos(b)*n1[0]+Math.sin(b)*n2[0]),pt[1]+wire*(Math.cos(b)*n1[1]+Math.sin(b)*n2[1]),pt[2]+wire*(Math.cos(b)*n1[2]+Math.sin(b)*n2[2])]);}}for(let i=0;i<N;i++)for(let j=0;j<M;j++){let a=i*M+j,b=i*M+(j+1)%M,c=(i+1)*M+(j+1)%M,d=(i+1)*M+j;faces.push([a,b,c],[a,c,d]);}add(id,ex,verts,faces,color,1)}
+let lines=[];
+// main aluminum valve body and port bosses
+box('body',[0,0,0],[2.05,.78,1.0],'#AAB6C2',1,[0,0,0]);
+// five visible port collars on top face: P, A, B, R, S - didactic layout, not exact dimensions
+const px=[-.68,-.34,0,.34,.68]; const pl=['P(1)','A(2)','B(4)','R(3)','S(5)'];
+px.forEach((x,i)=>{cyl('body',[x,.43,0],'y',.14,.115,'#697988',[0,0,0],18);cyl('body',[x,.51,0],'y',.035,.078,'#26384A',[0,0,0],18)});
+// side screws and front port marking plate
+box('body',[0,-.12,.51],[1.25,.28,.035],'#8796A5',1,[0,0,0]);
+// bottom cover separated in exploded view
+box('bottomcover',[0,-.55,0],[1.85,.13,.86],'#8593A1',1,[0,-.92,0]);
+for(let x of [-.78,.78])for(let z of [-.32,.32])cyl('bottomcover',[x,-.64,z],'y',.07,.055,'#39495A',[0,-1.02,0],12);
+// coil assembly left
+box('coil',[-1.48,.02,0],[.67,1.05,.9],'#222B36',1,[-1.0,0,0]);
+box('coil',[-1.48,.02,.46],[.45,.83,.08],'#303D4B',1,[-1.0,0,0]);
+box('coil',[-1.48,.02,-.46],[.45,.83,.08],'#303D4B',1,[-1.0,0,0]);
+// silver ferrule and armature
+cyl('armature',[-1.00,.02,0],'x',.36,.24,'#AAB5C0',[-.28,0,0],24);
+cyl('armature',[-.80,.02,0],'x',.25,.12,'#D3DAE1',[-.42,0,0],20);
+// coil retaining nut
+hexNut('coilnut',-1.08,.02,0,.48,.12,'#C0C8D0',[-.62,0,0]);
+// DIN connector on top of coil
+box('connector',[-1.48,.68,0],[.47,.25,.54],'#111B28',1,[0,1.10,0]);
+box('connector',[-1.48,.83,0],[.32,.08,.38],'#2D3948',1,[0,1.10,0]);
+cyl('connector',[-1.48,.96,0],'y',.2,.105,'#121A23',[0,1.10,0],18);
+cyl('connector',[-1.48,.995,0],'y',.025,.035,'#A4ADB7',[0,1.10,0],12);
+// short electrical lead from plug
+cyl('connector',[-1.48,1.13,0],'y',.34,.075,'#171E27',[0,1.10,0],16);
+// manual override pin at front of pilot area
+cyl('override',[-1.08,-.30,.54],'z',.18,.09,'#D84D54',[0,-.15,1.05],18);
+cyl('override',[-1.08,-.30,.65],'z',.06,.05,'#F39A9C',[0,-.15,1.05],16);
+// internal spool pulled out to right in exploded mode; hidden behind body when normal is okay
+cyl('spool',[.05,-.05,0],'x',1.5,.16,'#8795A3',[1.22,0,0],24);
+for(let x of [-.48,-.22,.22,.48])cyl('spool',[x,-.05,0],'x',.13,.23,'#BBC4CC',[1.22,0,0],20);
+// seals around spool
+for(let x of [-.60,-.31,.31,.60])cyl('seal',[x,-.05,0],'x',.05,.245,'#20282F',[1.22,0,0],20);
+// return spring and holder
+spring('spring',.88,1.43,-.05,0,.17,'#BBC7D2',[1.78,0,0]);
+cyl('spring',[1.48,-.05,0],'x',.12,.24,'#7B8794',[2.05,0,0],18);
+// end side cover
+box('endcover',[1.18,0,0],[.16,.72,.88],'#8D9AA6',1,[2.12,0,0]);
+box('endcover',[1.28,0,0],[.08,.58,.72],'#B3BDC7',1,[2.28,0,0]);
+return {meshes,lines,ports:pl};}
+const model=meshData();
+function bindMesh(m){let p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,m.positions,gl.STATIC_DRAW);let n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,m.normals,gl.STATIC_DRAW);let c=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c);gl.bufferData(gl.ARRAY_BUFFER,m.colors,gl.STATIC_DRAW);m.buffers={p,n,c}}
+if(gl&&initGL())model.meshes.forEach(bindMesh);
+function resize(){let dpr=Math.min(window.devicePixelRatio||1,1.7),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=Math.max(1,w*dpr);canvas.height=Math.max(1,h*dpr);let ov=document.getElementById('overlayCanvas');if(ov){ov.width=canvas.width;ov.height=canvas.height;}if(gl)gl.viewport(0,0,canvas.width,canvas.height);draw()}
+function draw(){if(!glReady)return;gl.clearColor(.055,.09,.14,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let aspect=canvas.width/canvas.height,P=perspective(.78,aspect,.1,100),V=lookAt([3.5,2.8,5.2],[0,0,0],[0,1,0]),R=matMul(rotY(yaw),rotX(pitch)),VP=matMul(P,V),MVP=matMul(VP,R);gl.useProgram(program);const loc=(n)=>gl.getUniformLocation(program,n);gl.uniformMatrix4fv(loc('uRot'),false,R);gl.uniform3f(loc('uLight'),-.4,.8,.7);
+for(let m of model.meshes){let g=groups[m.id]||[0,0,0],off=[g[0]+(m.offset?.[0]||0)*exploded,g[1]+(m.offset?.[1]||0)*exploded,g[2]+(m.offset?.[2]||0)*exploded];gl.uniformMatrix4fv(loc('uMvp'),false,MVP);gl.uniform3fv(loc('uOffset'),off);gl.uniform1f(loc('uSelected'),selected===m.id?1:0);let a=gl.getAttribLocation(program,'aPos');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.p);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);let b=gl.getAttribLocation(program,'aNormal');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.n);gl.enableVertexAttribArray(b);gl.vertexAttribPointer(b,3,gl.FLOAT,false,0,0);let c=gl.getAttribLocation(program,'aColor');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.c);gl.enableVertexAttribArray(c);gl.vertexAttribPointer(c,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+// 2D labels overlay in canvas, positioned around projected model landmarks
+if(showLabels){let labels=[['DIN connector',[-1.48,1.0,0], 'connector'],['Solenoid coil',[-1.48,.1,.48],'coil'],['Valve body',[.15,.45,.52],'body'],['Spool',[1.15,.1,0],'spool'],['Return spring',[1.55,.72,0],'spring'],['Manual override',[-1.1,-.3,.7],'override']];for(let [txt,pt,id] of labels){if(exploded<.35&&['spool','spring'].includes(id))continue;let q=project(pt,R,P,V);if(!q)continue;let x=q.x*canvas.width,y=q.y*canvas.height;gl.disable(gl.DEPTH_TEST);let ctx=canvas.getContext('2d');ctx.save();ctx.scale(canvas.width/canvas.clientWidth,canvas.height/canvas.clientHeight);let xx=x/(canvas.width/canvas.clientWidth),yy=y/(canvas.height/canvas.clientHeight);ctx.font='11px system-ui';let w=ctx.measureText(txt).width+14;ctx.strokeStyle=id===selected?'#69d9ee':'#7893ad';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+(xx>canvas.clientWidth*.55?-28:28),yy-19);ctx.stroke();ctx.fillStyle='#0b1725eF';ctx.strokeStyle='#58738e';ctx.beginPath();ctx.roundRect(xx+(xx>canvas.clientWidth*.55?-w-28:28),yy-33,w,22,5);ctx.fill();ctx.stroke();ctx.fillStyle='#e6f0f8';ctx.fillText(txt,xx+(xx>canvas.clientWidth*.55?-w-21:35),yy-18);ctx.restore();gl.enable(gl.DEPTH_TEST);}}
+}
+const groups={connector:[0,0,0],coil:[0,0,0],coilnut:[0,0,0],armature:[0,0,0],body:[0,0,0],spool:[0,0,0],seal:[0,0,0],spring:[0,0,0],override:[0,0,0],bottomcover:[0,0,0],endcover:[0,0,0]};
+function project(pt,R,P,V){let v=[pt[0],pt[1],pt[2],1],r=mul4(R,v),vv=mul4(V,r),clip=mul4(P,vv);if(clip[3]<=0)return null;return {x:(clip[0]/clip[3]+1)/2,y:(1-clip[1]/clip[3])/2}}
+function mul4(m,v){return [m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12]*v[3],m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13]*v[3],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]*v[3],m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15]*v[3]]}
+// Interaction: drag rotation and wheel zoom via camera position
+let drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=Math.max(-.6,Math.min(1.15,drag[3]+(e.clientY-drag[1])*.008));draw()});canvas.addEventListener('pointerup',e=>{if(drag){let moved=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);if(moved<4){let aspect=canvas.width/canvas.height,P=perspective(.78,aspect,.1,100),viewZoom=zoom/(1+0.35*exploded),V=lookAt([3.5/viewZoom,2.8/viewZoom,5.2/viewZoom],[0,0,0],[0,1,0]),R=matMul(rotY(yaw),rotX(pitch));let pts=[['connector',[-1.48,1,0]],['coil',[-1.48,.3,.45]],['body',[.25,.2,.45]],['spool',[1.05,.05,0]],['spring',[1.55,.15,0]],['override',[-1.08,-.3,.68]],['bottomcover',[0,-.55,0]],['endcover',[1.22,0,0]]];let best=null,bd=30;for(let [id,pt] of pts){let off=model.meshes.find(m=>m.id===id)?.offset||[0,0,0],q=project([pt[0]+off[0]*exploded,pt[1]+off[1]*exploded,pt[2]+off[2]*exploded],R,P,V);if(q){let d=Math.hypot(q.x*canvas.clientWidth-(e.offsetX),q.y*canvas.clientHeight-e.offsetY);if(d<bd){bd=d;best=id;}}}if(best)selectPart(best);}}drag=null;});canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.8,zoom+(e.deltaY<0?.06:-.06)));draw()},{passive:false});
+// CPU fallback: lightweight perspective 3D projection for browsers where WebGL is unavailable.
+function drawFallback(){if(!fallbackCtx||!canvas.width||!canvas.height)return;let ctx=fallbackCtx,dpr=canvas.width/(canvas.clientWidth||1),w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);let bg=ctx.createRadialGradient(w*.52,h*.42,10,w*.52,h*.5,Math.max(w,h)*.7);bg.addColorStop(0,'#2a3b50');bg.addColorStop(.55,'#18283a');bg.addColorStop(1,'#0c1726');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+// subtle technical floor grid
+ctx.save();ctx.strokeStyle='rgba(135,164,190,.10)';ctx.lineWidth=1;for(let i=0;i<10;i++){let yy=h*.64+i*18;ctx.beginPath();ctx.moveTo(w*.12,yy);ctx.lineTo(w*.9,yy);ctx.stroke()}ctx.restore();
+let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cam=6.6/(zoom/(1+0.35*exploded)),focal=Math.min(w,h)*1.05;
+function project3(p){let x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=cp*p[1]-sp*z,zz=sp*p[1]+cp*z,den=cam-zz;return {x:w/2+x*focal/den,y:h*.51-y*focal/den,z:zz,visible:den>.2}}
+let tris=[];for(let m of model.meshes){let off=m.offset.map(v=>v*exploded);for(let i=0;i<m.positions.length;i+=9){let pts=[],col=[0,0,0],nor=[0,0,0];for(let k=0;k<3;k++){let q=[m.positions[i+k*3]+off[0],m.positions[i+k*3+1]+off[1],m.positions[i+k*3+2]+off[2]];pts.push(project3(q));col[0]+=m.colors[(i/3+k)*4];col[1]+=m.colors[(i/3+k)*4+1];col[2]+=m.colors[(i/3+k)*4+2];nor[0]+=m.normals[i+k*3];nor[1]+=m.normals[i+k*3+1];nor[2]+=m.normals[i+k*3+2];}if(pts.some(q=>!q.visible))continue;let nn=norm(nor),lit=.48+.46*Math.max(0,dot(nn,norm([-.4,.8,.7]))),rgb=col.map(v=>Math.max(0,Math.min(255,Math.round(v/3*255*lit))));if(selected===m.id){rgb=[Math.round(rgb[0]*.88+95*.12),Math.round(rgb[1]*.88+215*.12),Math.round(rgb[2]*.88+240*.12)];}let alpha=m.colors[i+3]??1;tris.push({p:pts,z:(pts[0].z+pts[1].z+pts[2].z)/3,c:`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`,id:m.id});}}
+tris.sort((a,b)=>a.z-b.z);for(let t of tris){ctx.beginPath();ctx.moveTo(t.p[0].x,t.p[0].y);ctx.lineTo(t.p[1].x,t.p[1].y);ctx.lineTo(t.p[2].x,t.p[2].y);ctx.closePath();ctx.fillStyle=t.c;ctx.fill();ctx.strokeStyle='rgba(5,12,20,.13)';ctx.lineWidth=.35;ctx.stroke();}
+if(showLabels){let labs=[['DIN PLUG',[-1.48,1,0],'connector'],['KOIL',[-1.48,.35,.5],'coil'],['BODY VALVE',[.25,.25,.5],'body'],['SPOOL',[1.05,.05,0],'spool'],['PEGAS BALIK',[1.55,.72,0],'spring'],['MANUAL OVERRIDE',[-1.08,-.3,.68],'override'],['BOTTOM COVER',[0,-.55,0],'bottomcover'],['END COVER',[1.22,-.42,.08],'endcover']];ctx.font='bold 10px system-ui';for(let [txt,p,id] of labs){if(exploded<.5&&['spool','spring','bottomcover','endcover','armature'].includes(id))continue;let off=model.meshes.find(m=>m.id===id)?.offset||[0,0,0],q=project3([p[0]+off[0]*exploded,p[1]+off[1]*exploded,p[2]+off[2]*exploded]);if(!q.visible)continue;let tw=ctx.measureText(txt).width+14,right=q.x>w*.55,bx=q.x+(right?-tw-24:24),by=q.y-26;ctx.strokeStyle=id===selected?'#71deef':'#7f9bb7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+(right?-22:22),q.y-14);ctx.stroke();ctx.fillStyle='rgba(7,17,29,.94)';ctx.strokeStyle='#4c6985';ctx.beginPath();ctx.roundRect(bx,by,tw,20,5);ctx.fill();ctx.stroke();ctx.fillStyle='#f0f7ff';ctx.fillText(txt,bx+7,by+13.5);}}
+ctx.fillStyle='rgba(220,235,248,.6)';ctx.font='11px system-ui';ctx.fillText('MODEL 3D EDUKATIF • DRAG UNTUK ROTASI',14,h-14);
+}
+// apply zoom through camera position distance
+const oldDraw=draw;draw=function(){if(!canvas.width||!canvas.height)return;if(!glReady){drawFallback();return;} gl.clearColor(.055,.09,.14,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let aspect=canvas.width/canvas.height,P=perspective(.78,aspect,.1,100),viewZoom=zoom/(1+0.35*exploded),V=lookAt([3.5/viewZoom,2.8/viewZoom,5.2/viewZoom],[0,0,0],[0,1,0]),R=matMul(rotY(yaw),rotX(pitch)),VP=matMul(P,V),MVP=matMul(VP,R);gl.useProgram(program);const loc=n=>gl.getUniformLocation(program,n);gl.uniformMatrix4fv(loc('uRot'),false,R);gl.uniform3f(loc('uLight'),-.4,.8,.7);
+for(let m of model.meshes){let off=m.offset.map(v=>v*exploded);gl.uniformMatrix4fv(loc('uMvp'),false,MVP);gl.uniform3fv(loc('uOffset'),off);gl.uniform1f(loc('uSelected'),selected===m.id?1:0);let a=gl.getAttribLocation(program,'aPos');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.p);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);let b=gl.getAttribLocation(program,'aNormal');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.n);gl.enableVertexAttribArray(b);gl.vertexAttribPointer(b,3,gl.FLOAT,false,0,0);let c=gl.getAttribLocation(program,'aColor');gl.bindBuffer(gl.ARRAY_BUFFER,m.buffers.c);gl.enableVertexAttribArray(c);gl.vertexAttribPointer(c,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+// Overlay labels rendered on a separate 2D canvas, keeping the main model in WebGL.
+const ov=document.getElementById('overlayCanvas');if(ov){let dpr=canvas.width/(canvas.clientWidth||1);if(ov.width!==canvas.width||ov.height!==canvas.height){ov.width=canvas.width;ov.height=canvas.height;}let ctx=ov.getContext('2d');ctx.clearRect(0,0,ov.width,ov.height);if(showLabels){ctx.save();ctx.scale(dpr,dpr);let labs=[['KOIL',[-1.48,.35,.5],'coil'],['KONEKTOR',[-1.48,1.0,0],'connector'],['BODY VALVE',[.25,.25,.5],'body'],['SPOOL',[1.05,.05,0],'spool'],['PEGAS BALIK',[1.6,.2,0],'spring'],['MANUAL OVERRIDE',[-1.08,-.3,.7],'override'],['BOTTOM COVER',[0,-.55,0],'bottomcover'],['END COVER',[1.22,-.42,.08],'endcover']];for(let [txt,pt,id] of labs){if(exploded<.55&&['spool','spring','bottomcover','endcover','armature'].includes(id))continue;let off=model.meshes.find(m=>m.id===id)?.offset||[0,0,0];let point=[pt[0]+off[0]*exploded,pt[1]+off[1]*exploded,pt[2]+off[2]*exploded];let q=project(point,R,P,V);if(!q)continue;let x=q.x*canvas.clientWidth,y=q.y*canvas.clientHeight;ctx.font='bold 10px system-ui';let w=ctx.measureText(txt).width+14;let right=x>canvas.clientWidth*.55;ctx.strokeStyle=id===selected?'#67e1f1':'#8fa8c2';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(right?-22:22),y-16);ctx.stroke();let bx=x+(right?-w-22:22),by=y-30;ctx.fillStyle='rgba(8,19,32,.92)';ctx.strokeStyle='#536f8a';ctx.beginPath();ctx.roundRect(bx,by,w,20,5);ctx.fill();ctx.stroke();ctx.fillStyle='#edf6ff';ctx.fillText(txt,bx+7,by+13.5);}ctx.restore();}}
+}
+let animFrame=0;function setExploded(v){cancelAnimationFrame(animFrame);let from=exploded,to=v,start=performance.now(),duration=1450/speed;document.getElementById('modeBadge').textContent=v>.5?'EXPLODED VIEW • KOMPONEN BERGERAK':'MENYUSUN KOMPONEN';function step(now){let t=Math.min(1,(now-start)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;exploded=from+(to-from)*ease;draw();if(t<1)animFrame=requestAnimationFrame(step);else document.getElementById('modeBadge').textContent=to>.5?'EXPLODED VIEW':'TAMPILAN NORMAL';}animFrame=requestAnimationFrame(step)}
+document.getElementById('normalBtn').onclick=()=>setExploded(0);document.getElementById('explodeBtn').onclick=()=>setExploded(1);document.getElementById('assembleBtn').onclick=()=>setExploded(0);document.getElementById('labelsBtn').onclick=e=>{showLabels=!showLabels;e.target.textContent=showLabels?'Sembunyikan Label':'Tampilkan Label';};document.getElementById('leftBtn').onclick=()=>{yaw-=.35;draw()};document.getElementById('rightBtn').onclick=()=>{yaw+=.35;draw()};document.getElementById('resetBtn').onclick=()=>{yaw=-.58;pitch=.36;zoom=1.25;setExploded(0);selectPart('body')};document.getElementById('speed').oninput=e=>{speed=parseFloat(e.target.value);document.getElementById('speedValue').textContent=speed.toFixed(1)+'×'};
+// tabs
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.tab));if(b.dataset.tab==='model')setTimeout(resize,80)});
+// Simulation logic
+let coilOn=false;const $=id=>document.getElementById(id);
+function updateSim3D(on){
+ const status=$('sim3dStatus'),piston=$('sim3dPiston'),spool=$('sim3dSpool'),spring=$('sim3dSpring'),glow=$('sim3dCoilGlow');
+ if(!status)return;
+ status.textContent=on?'KOIL ON • POSISI AKTIF • SILINDER EXTEND':'KOIL OFF • POSISI NORMAL • SILINDER RETRACT';
+ $('sim3dCylinderState').textContent=on?'EXTEND':'RETRACT';
+ if(piston)piston.style.transform=on?'translateX(54px)':'translateX(0px)';
+ if(spool)spool.style.transform=on?'translateX(22px)':'translateX(0px)';
+ if(spring)spring.style.transform=on?'scaleX(.76)':'scaleX(1)';
+ if(glow)glow.classList.toggle('energized',on);
+ $('sim3dFlowA')?.classList.toggle('active',on);
+ $('sim3dFlowB')?.classList.toggle('active',!on);
+ $('sim3dExhaustR')?.classList.toggle('active',!on);
+ $('sim3dExhaustS')?.classList.toggle('active',on);
+ $('sim3dSupply')?.classList.add('active');
+}
+function updateSim(){coilOn=!!coilOn;updateSim3D(coilOn);$('stateTitle').textContent=coilOn?'Koil ON — elektromagnet menggeser spool':'Koil OFF — pegas menahan posisi normal';$('stateDesc').textContent=coilOn?'P(1) terhubung ke A(2), sedangkan B(4) terhubung ke S(5). Silinder bergerak maju (extend). Port R(3) tertutup pada posisi ini.':'P(1) terhubung ke B(4), sedangkan A(2) terhubung ke R(3). Silinder kembali (retract). Port S(5) tertutup pada posisi ini.';$('routeOne').textContent=coilOn?'P(1) → A(2) • Suplai ke sisi A':'P(1) → B(4) • Suplai ke sisi B';$('routeTwo').textContent=coilOn?'B(4) → S(5) • Sisi B ke exhaust':'A(2) → R(3) • Sisi A ke exhaust';$('routeThree').textContent=coilOn?'R(3) • Tertutup':'S(5) • Tertutup';$('routeOne').classList.add('on');$('routeTwo').classList.add('on');$('routeThree').classList.remove('on');$('coilOn').classList.toggle('active',coilOn);$('coilOff').classList.toggle('active',!coilOn);$('posLeft').setAttribute('stroke',coilOn?'#5fd2e5':'#6c839c');$('posLeft').setAttribute('fill',coilOn?'#16495a':'#20374e');$('posRight').setAttribute('stroke',coilOn?'#465d76':'#5fd2e5');$('posRight').setAttribute('fill',coilOn?'#142337':'#16495a');$('cylStatus').textContent='Silinder: '+(coilOn?'EXTEND':'RETRACT');$('piston').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('piston').style.transformBox='fill-box';$('piston').style.transformOrigin='center';$('rod').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('rod').style.transformBox='fill-box';$('rod').style.transformOrigin='center';$('aToCyl').setAttribute('stroke',coilOn?'#57cde2':'#445a70');$('bToCyl').setAttribute('stroke',coilOn?'#445a70':'#e7ad63');$('exhaustR').style.opacity=coilOn?'.12':'1';$('exhaustS').style.opacity=coilOn?'1':'.12';$('supplyFlow').style.opacity='1';$('aToCyl').classList.toggle('flow',coilOn);$('bToCyl').classList.toggle('flow',!coilOn);$('exhaustR').classList.toggle('flow',!coilOn);$('exhaustS').classList.toggle('flow',coilOn);}
+$('coilOn').onclick=()=>{coilOn=true;updateSim()};$('coilOff').onclick=()=>{coilOn=false;updateSim()};updateSim();
+// render and fallback
+if(glReady||fallbackCtx){resize();window.addEventListener('resize',resize);selectPart('body')}else{document.querySelector('.canvaswrap').innerHTML='<div style="padding:40px;color:#fff">Perender grafis tidak tersedia di browser ini.</div>';}
+</script>
+</body></html>
