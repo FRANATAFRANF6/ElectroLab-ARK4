@@ -1,0 +1,66 @@
+/* ElectroAR Lab — shared visual language for all learning modules. */
+:root {
+  --eal-bg: #111a22;
+  --eal-panel: #192731;
+  --eal-panel-raised: #202f39;
+  --eal-line: #3a4b56;
+  --eal-text: #e7edf0;
+  --eal-muted: #aab7bf;
+  --eal-accent: #70b6c6;
+  --eal-accent-strong: #347f94;
+  --eal-warning: #d5a363;
+}
+html, body { color-scheme: dark; }
+body {
+  background-color: var(--eal-bg) !important;
+  color: var(--eal-text) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+/* Solid surfaces make diagrams and component models easier to read. */
+.panel, .card, .glass, .glass-panel, .side, .detail, .infoBox,
+.sim-card, .panel-card, .guidePane, .tour-banner, .modal, .modal-content {
+  background-color: var(--eal-panel) !important;
+  border-color: var(--eal-line) !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 9px !important;
+}
+header, .topbar, .mainbar {
+  background-color: #17242d !important;
+  border-color: var(--eal-line) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.panel p, .card p, .muted, .hint, .sub, .desc, .tour-desc,
+.panel li, .textpanel p, .textpanel li, .detail p {
+  color: var(--eal-muted);
+}
+/* Keep semantic button colors (ON/OFF, warning, reset) from each module. */
+button, .btn, .tab, .tool-btn, .partBtn, .part-btn, .partbtn,
+.list-item, .primary-link, .secondary-link {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease !important;
+  transform: none !important;
+  background-image: none !important;
+}
+button:hover, .btn:hover, .tab:hover, .partBtn:hover, .part-btn:hover,
+.partbtn:hover, .list-item:hover {
+  filter: brightness(1.06) !important;
+  transform: none !important;
+}
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--eal-accent) !important;
+  outline-offset: 2px !important;
+}
+button:disabled, .btn:disabled { opacity: .48 !important; cursor: not-allowed !important; }
+button.active, .btn.active, .tab.active, .list-item.active,
+.partBtn.active, .part-btn.active, .partbtn.selected {
+  border-color: var(--eal-accent) !important;
+}
+input[type="range"] { accent-color: var(--eal-accent) !important; }
+.eyebrow, .kicker, .chip-label, .badge { letter-spacing: .055em !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

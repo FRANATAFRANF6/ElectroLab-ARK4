@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Photoelectric Sensor — 3D Exploded View & Simulasi Deteksi</title>
+<title>Sensor fotoelektrik — Visualisasi Perspektif & Simulasi Deteksi</title>
 <style>
 :root{--bg:#0b1420;--panel:#15283c;--panel2:#1b3047;--line:#3a526b;--text:#edf5fc;--muted:#a9bbcd;--accent:#71ded2;--orange:#f2a04a;--green:#41c68c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% -10%,#28445d 0,#0b1420 48%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);min-height:100vh}
@@ -41,27 +41,36 @@ main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,30px);display:grid
 @media(max-width:980px){.sim-grid{grid-template-columns:1fr}.sim-sidebar{display:grid;grid-template-columns:1fr 1fr}.sim-sidebar .wide{grid-column:1/-1}}
 @media(max-width:600px){.sim-sidebar{display:flex}.sim-stage,#photoSimCanvas{min-height:330px}.sim-head h2{font-size:18px}}
 
+
+/* Penyesuaian visual: kurangi gradasi dan efek dekoratif yang tidak perlu. */
+body{background:#111c28 !important}
+.panel,.card{background:#172535 !important;box-shadow:0 6px 18px rgba(0,0,0,.20) !important;border-radius:10px !important}
+#stage{background:#263746 !important}
+.callout{box-shadow:none !important;border-radius:5px !important}
+button{transition:background .12s ease,border-color .12s ease !important}
+
 </style>
+  <link rel="stylesheet" href="../assets/electroar-module.css">
 </head>
 <body>
-<header><div class="eyebrow">Media Pembelajaran Teknik Otomasi Industri</div><h1>Photoelectric Sensor — Exploded View & Simulasi</h1><p>Model 3D edukasi untuk mengenali bagian luar photoelectric sensor, fungsi panel kontrol, jendela optik, indikator, dan kabel. Acuan visual: sensor diffuse-reflective berbentuk kotak dengan kabel permanen.</p></header>
+<header><div class="eyebrow">MATERI 2.2 · INSTALASI SENSOR DAN AKTUATOR INDUSTRI</div><h1>Sensor fotoelektrik — Visualisasi perspektif dan simulasi</h1><p>Visualisasi perspektif interaktif untuk mengenali bagian luar sensor fotoelektrik, fungsi panel kontrol, jendela optik, indikator, dan kabel. Acuan visual: sensor diffuse-reflective berbentuk kotak dengan kabel permanen.</p></header>
 <main>
 <section class="panel">
- <div class="viewer-head"><strong>3D Component Explorer</strong><span class="hint">Seret untuk memutar · scroll untuk zoom · klik label/daftar komponen</span></div>
- <div id="stage"><canvas id="view" aria-label="Model photoelectric sensor tiga dimensi"></canvas><svg id="leaders"></svg><div id="labels"></div><div class="stage-note">3D offline · Tampilan terurai adalah ilustrasi edukasi bagian luar, bukan petunjuk membongkar produk asli.</div></div>
- <div class="controls"><button id="normalBtn" class="active">Tampilan Normal</button><button id="explodeBtn">Exploded View</button><button id="assembleBtn" class="secondary">Susun Kembali</button><button id="leftBtn" class="secondary">↶ Putar</button><button id="rightBtn" class="secondary">Putar ↷</button><button id="resetBtn" class="secondary">Reset Tampilan</button><button id="labelBtn" class="secondary">Sembunyikan Label</button></div>
- <div class="controls" style="border-top:0;padding-top:0;align-items:center"><div class="speedrow"><span>Kecepatan</span><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><b id="speedVal">1.0×</b></div><button id="exploreBtn" class="secondary">Pilih Komponen</button></div>
+ <div class="viewer-head"><strong>Visualisasi perspektif dan bagian sensor</strong><span class="hint">Seret untuk memutar · gulir untuk memperbesar · klik label/daftar komponen</span></div>
+ <div id="stage"><canvas id="view" aria-label="Visualisasi perspektif sensor fotoelektrik"></canvas><svg id="leaders"></svg><div id="labels"></div><div class="stage-note">Visualisasi perspektif interaktif · Tampilan terurai hanya menjelaskan bagian luar, bukan petunjuk membongkar produk asli.</div></div>
+ <div class="controls"><button id="normalBtn" class="active">Tampilan utuh</button><button id="explodeBtn">Tampilan terurai</button><button id="assembleBtn" class="secondary">Rakit kembali</button><button id="leftBtn" class="secondary">↶ Putar</button><button id="rightBtn" class="secondary">Putar ↷</button><button id="resetBtn" class="secondary">Kembali ke awal</button><button id="labelBtn" class="secondary">Sembunyikan label</button></div>
+ <div class="controls" style="border-top:0;padding-top:0;align-items:center"><div class="speedrow"><span>Kecepatan animasi</span><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><b id="speedVal">1.0×</b></div><button id="exploreBtn" class="secondary">Pilih bagian</button></div>
 </section>
 <aside class="side">
- <section class="card"><div class="sub">Informasi komponen</div><div class="part-name" id="partName">Housing sensor</div><p class="desc" id="partDesc">Pilih bagian sensor melalui daftar atau label untuk melihat fungsi dan karakteristiknya.</p><div class="meta"><div><small>Lokasi</small><b id="partLocation">Bagian utama</b></div><div><small>Karakteristik</small><b id="partMaterial">Plastik PBT</b></div></div><div class="status" id="renderStatus">● Visualisasi 3D aktif — tanpa library eksternal</div></section>
- <section class="card"><h2 style="font-size:14px;margin:0 0 10px">Daftar bagian</h2><div class="part-list" id="partList"></div></section>
- <section class="card wide"><h2 style="font-size:14px;margin:0 0 10px">Informasi model acuan</h2><table class="spec"><tr><td>Jenis</td><td>Photoelectric diffuse-reflective</td></tr><tr><td>Bentuk</td><td>Housing persegi panjang</td></tr><tr><td>Jendela optik</td><td>Gelap / hitam</td></tr><tr><td>Panel kontrol</td><td>Pengatur sensitivitas dan mode operasi (bergantung varian)</td></tr><tr><td>Kabel</td><td>Kabel permanen, inti ditampilkan terurai untuk pembelajaran</td></tr></table><div class="notice">Model ini adalah visualisasi edukasi bergaya sensor photoelectric industri, bukan replika CAD presisi untuk satu kode produk tertentu. Bentuk panel, indikator, spesifikasi optik, warna kabel, dan fungsi kontrol dapat berbeda antarvarian. Cocokkan dengan label produk dan datasheet sensor yang benar-benar digunakan.</div></section>
+ <section class="card"><div class="sub">Informasi komponen</div><div class="part-name" id="partName">Housing sensor</div><p class="desc" id="partDesc">Pilih bagian sensor melalui daftar atau label untuk melihat fungsi dan karakteristiknya.</p><div class="meta"><div><small>Lokasi</small><b id="partLocation">Bagian utama</b></div><div><small>Karakteristik</small><b id="partMaterial">Plastik PBT</b></div></div><div class="status" id="renderStatus">● Visualisasi Canvas aktif — tanpa library eksternal</div></section>
+ <section class="card"><h2 style="font-size:14px;margin:0 0 10px">Bagian sensor</h2><div class="part-list" id="partList"></div></section>
+ <section class="card wide"><h2 style="font-size:14px;margin:0 0 10px">Informasi model acuan</h2><table class="spec"><tr><td>Jenis</td><td>Fotoelektrik diffuse-reflective</td></tr><tr><td>Bentuk</td><td>Housing persegi panjang</td></tr><tr><td>Jendela optik</td><td>Gelap / hitam</td></tr><tr><td>Panel kontrol</td><td>Pengatur sensitivitas dan mode operasi (bergantung varian)</td></tr><tr><td>Kabel</td><td>Kabel permanen, inti ditampilkan terurai untuk pembelajaran</td></tr></table><div class="notice">Model ini adalah visualisasi edukasi bergaya sensor photoelectric industri, bukan replika CAD presisi untuk satu kode produk tertentu. Bentuk panel, indikator, spesifikasi optik, warna kabel, dan fungsi kontrol dapat berbeda antarvarian. Cocokkan dengan label produk dan datasheet sensor yang benar-benar digunakan.</div></section>
 </aside></main>
 
 <section class="sim-wrap" id="photoelectric-simulation">
  <div class="sim-panel">
   <div class="sim-head">
-   <div><div class="eyebrow">Praktik interaktif · Materi sensor photoelectric</div><h2>Simulasi Prinsip Kerja Photoelectric Sensor</h2><p>Model ini memperagakan sensor diffuse-reflective: pemancar dan penerima berada dalam satu housing. Cahaya dipancarkan ke objek, lalu pantulan yang kembali diterima digunakan untuk menentukan apakah objek terdeteksi.</p></div>
+   <div><div class="eyebrow">SIMULASI · SENSOR FOTOELEKTRIK</div><h2>Prinsip Kerja Sensor Fotoelektrik</h2><p>Simulasi ini memperagakan prinsip diffuse-reflective: pemancar dan penerima berada dalam satu housing. Cahaya dipancarkan ke objek, lalu pantulan yang kembali diterima digunakan untuk menentukan apakah objek terdeteksi.</p></div>
    <span class="badge" style="background:#123f3a;color:#aaf1df;border:1px solid #2c8c79;padding:7px 10px;border-radius:99px;font-size:10px;font-weight:800">SIMULASI KONSEP</span>
   </div>
   <div class="sim-grid">
@@ -75,7 +84,7 @@ main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,30px);display:grid
     <div class="sim-card">
      <h3>Atur kondisi simulasi</h3>
      <div class="sim-control"><label for="simDistance">Jarak objek dari sensor</label><output id="simDistanceValue">45 cm</output><input id="simDistance" type="range" min="5" max="100" step="1" value="45"></div>
-     <div class="sim-control"><label for="simSurface">Jenis permukaan objek</label><select id="simSurface"><option value="white">Putih matte · pantulan tinggi</option><option value="gray">Abu-abu matte · pantulan sedang</option><option value="black">Hitam matte · pantulan rendah</option></select></div>
+     <div class="sim-control"><label for="simSurface">Warna / jenis permukaan objek</label><select id="simSurface"><option value="white">Putih matte · pantulan tinggi</option><option value="gray">Abu-abu matte · pantulan sedang</option><option value="black">Hitam matte · pantulan rendah</option></select></div>
      <div class="sim-control"><label for="simSensitivity">Pengaturan sensitivitas (ilustratif)</label><output id="simSensitivityValue">60%</output><input id="simSensitivity" type="range" min="0" max="100" value="60"></div>
      <label class="sim-check"><input id="simTargetPresent" type="checkbox" checked> Objek berada di depan sensor</label>
      <label class="sim-check"><input id="simDirtyLens" type="checkbox"> Simulasikan lensa kotor</label>
@@ -109,10 +118,10 @@ main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,30px);display:grid
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const state={yaw:-0.52,pitch:0.28,zoom:1,explode:0,targetExplode:0,speed:1,labels:true,selected:'body',drag:false,lastX:0,lastY:0,pointerMoved:false};
 const parts={
- body:{label:'Housing sensor',sub:'Main housing',desc:'Rumah utama sensor yang melindungi rangkaian elektronik dan sistem optik di dalam perangkat. Model luar dibuat sebagai bentuk edukasi; komponen internal tidak ditampilkan tanpa data penampang pabrikan.',loc:'Bagian utama',mat:'Plastik teknik (umumnya PBT pada keluarga tertentu)',anchor:[0,0,0],offset:[0,0,0]},
- bezel:{label:'Bingkai depan',sub:'Front bezel',desc:'Bingkai di sisi depan yang mengelilingi jendela optik. Pada model ini ditampilkan sebagai bagian visual terpisah untuk membantu mengenali susunan luar sensor.',loc:'Bagian depan',mat:'Plastik hitam',anchor:[0,0,12.4],offset:[0,0,12]},
- lens:{label:'Jendela optik',sub:'Optical window',desc:'Jalur optik untuk keluarnya cahaya pemancar dan masuknya cahaya pantul pada sensor diffuse-reflective. Bentuk dan warna jendela mengikuti varian sensor.',loc:'Muka depan',mat:'Optik gelap',anchor:[0,0,13.3],offset:[0,0,19]},
- topCover:{label:'Panel kontrol atas',sub:'Top control panel',desc:'Area kontrol pada bagian atas housing. Pada varian tertentu terdapat pengatur sensitivitas, pemilih mode operasi, dan indikator status.',loc:'Bagian atas',mat:'Plastik housing',anchor:[0,16,0],offset:[0,11,0]},
+ body:{label:'Housing sensor',sub:'Rumah utama',desc:'Rumah utama sensor yang melindungi rangkaian elektronik dan sistem optik di dalam perangkat. Model luar dibuat sebagai bentuk edukasi; komponen internal tidak ditampilkan tanpa data penampang pabrikan.',loc:'Bagian utama',mat:'Plastik teknik (umumnya PBT pada keluarga tertentu)',anchor:[0,0,0],offset:[0,0,0]},
+ bezel:{label:'Bingkai depan',sub:'Bingkai depan',desc:'Bingkai di sisi depan yang mengelilingi jendela optik. Pada model ini ditampilkan sebagai bagian visual terpisah untuk membantu mengenali susunan luar sensor.',loc:'Bagian depan',mat:'Plastik hitam',anchor:[0,0,12.4],offset:[0,0,12]},
+ lens:{label:'Jendela optik',sub:'Jendela optik',desc:'Jalur optik untuk keluarnya cahaya pemancar dan masuknya cahaya pantul pada sensor diffuse-reflective. Bentuk dan warna jendela mengikuti varian sensor.',loc:'Muka depan',mat:'Optik gelap',anchor:[0,0,13.3],offset:[0,0,19]},
+ topCover:{label:'Panel kontrol atas',sub:'Panel kontrol atas',desc:'Area kontrol pada bagian atas housing. Pada varian tertentu terdapat pengatur sensitivitas, pemilih mode operasi, dan indikator status.',loc:'Bagian atas',mat:'Plastik housing',anchor:[0,16,0],offset:[0,11,0]},
  sensitivity:{label:'Pengatur sensitivitas',sub:'Sensitivity adjuster',desc:'Pengatur sensitivitas digunakan untuk menyesuaikan respons deteksi sesuai petunjuk model sensor. Tidak semua varian memiliki bentuk pengatur yang sama.',loc:'Panel atas',mat:'Knob plastik',anchor:[-3.5,17,0],offset:[-3.5,20,0]},
  selector:{label:'Pemilih mode operasi',sub:'Operation selector',desc:'Pemilih mode operasi, misalnya Light-ON atau Dark-ON pada varian yang menyediakan fungsi tersebut. Posisi aktual harus mengacu pada manual sensor.',loc:'Panel atas',mat:'Knob plastik',anchor:[3.2,17,0],offset:[3.2,20,0]},
  opLed:{label:'Indikator operasi',sub:'Operation indicator',desc:'Indikator visual yang membantu menunjukkan status operasi atau output. Arti pola nyala harus mengacu pada manual kode produk.',loc:'Panel atas',mat:'LED indikator',anchor:[-4.1,16.6,-3.1],offset:[-4.1,21, -3.1]},
@@ -173,7 +182,7 @@ function toggleExplode(v){state.targetExplode=v?1:0;document.getElementById('exp
 document.getElementById('normalBtn').onclick=()=>toggleExplode(false);document.getElementById('explodeBtn').onclick=()=>toggleExplode(true);document.getElementById('assembleBtn').onclick=()=>toggleExplode(false);
 document.getElementById('leftBtn').onclick=()=>{state.yaw-=Math.PI/8;};document.getElementById('rightBtn').onclick=()=>{state.yaw+=Math.PI/8;};
 document.getElementById('resetBtn').onclick=()=>{state.yaw=-.52;state.pitch=.28;state.zoom=1;toggleExplode(false);selectPart('body');};
-document.getElementById('labelBtn').onclick=e=>{state.labels=!state.labels;e.currentTarget.textContent=state.labels?'Sembunyikan Label':'Tampilkan Label';};
+document.getElementById('labelBtn').onclick=e=>{state.labels=!state.labels;e.currentTarget.textContent=state.labels?'Sembunyikan label':'Tampilkan Label';};
 document.getElementById('exploreBtn').onclick=()=>document.getElementById('partList').scrollIntoView({behavior:'smooth',block:'nearest'});
 document.getElementById('speed').oninput=e=>{state.speed=Number(e.target.value);document.getElementById('speedVal').textContent=state.speed.toFixed(1)+'×';};
 // Drag rotates model; wheel zooms. This is a dependency-free 3D-style canvas scene.

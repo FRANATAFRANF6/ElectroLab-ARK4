@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Solenoid Valve 4V210-08 — 3D Exploded View & Simulasi 5/2</title>
+<title>Katup solenoid 4V210-08 — Model dan simulasi 5/2</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d2d;--panel2:#172438;--line:#293a51;--text:#e8eef7;--muted:#9aabc0;--cyan:#5fd2e5;--green:#7bd6a2;--amber:#f3bb67;--red:#f17b82;--steel:#aeb8c3}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#08111e,#111c2e 55%,#0a1321);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -41,23 +41,33 @@ footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-siz
 .sim3d-note{padding:10px 14px;color:#a7b9cc;font-size:12px;border-top:1px solid var(--line)}
 @media(max-width:720px){.sim3d-stage svg{min-height:260px}.sim3d-caption{font-size:11px}.sim3d-status{font-size:10px}}
 
+
+/* Penyesuaian visual: kurangi gradasi, blur, dan bayangan besar. */
+body{background:#0f1925 !important}
+header{backdrop-filter:none !important;background:#111e2b !important}
+.panel{background:#172536 !important;box-shadow:0 6px 18px rgba(0,0,0,.20) !important;border-radius:10px !important}
+.canvaswrap{background:#263746 !important}
+.sim3d-stage{background:#1d3040 !important}
+.modeltag,.tab,.btn,.partbtn,.state,.routebox,.spec,.port{border-radius:6px !important}
+
 </style>
+  <link rel="stylesheet" href="../assets/electroar-module.css">
 </head>
 <body>
-<header><div class="top"><div><div class="eyebrow">ElectroAR • Materi 2</div><div class="title">Solenoid Valve — 3D Exploded View & Simulasi</div><div class="sub">Katup pneumatik 5/2, satu solenoid, pegas balik • Media pembelajaran instalasi aktuator industri</div></div><div class="modeltag">Acuan bentuk: AirTAC 4V200 Series</div></div></header>
+<header><div class="top"><div><div class="eyebrow">MATERI 2</div><div class="title">Katup solenoid 5/2 — Model dan simulasi</div><div class="sub">Katup pneumatik 5/2, satu solenoid, pegas balik • Media pembelajaran instalasi aktuator industri</div></div><div class="modeltag">Acuan bentuk: AirTAC 4V200 Series</div></div></header>
 <main>
-<div class="tabs"><button class="tab active" data-tab="model">Model 3D & Exploded View</button><button class="tab" data-tab="sim">Simulasi Kerja Katup 5/2</button><button class="tab" data-tab="info">Spesifikasi & Bagian</button></div>
+<div class="tabs"><button class="tab active" data-tab="model">Model 3D & Tampilan terurai</button><button class="tab" data-tab="sim">Simulasi kerja katup 5/2</button><button class="tab" data-tab="info">Spesifikasi & Bagian</button></div>
 <section id="model" class="view active">
 <div class="grid">
  <div class="panel">
-  <div class="panelhead"><h2>Model Solenoid Valve 4V210-08 • Interaktif</h2><span class="hint">Drag untuk memutar • Scroll untuk zoom</span></div>
+  <div class="panelhead"><h2>Model katup solenoid 4V210-08</h2><span class="hint">Geser untuk memutar • Gulir untuk memperbesar</span></div>
   <div class="canvaswrap"><canvas id="glcanvas" aria-label="Model 3D solenoid valve"></canvas><canvas id="overlayCanvas" aria-hidden="true"></canvas><div class="badge3d" id="modeBadge">TAMPILAN NORMAL</div></div>
   <div class="controls">
-   <button class="btn primary" id="normalBtn">Tampilan Normal</button><button class="btn" id="explodeBtn">Exploded View</button><button class="btn" id="assembleBtn">Susun Kembali</button><button class="btn" id="labelsBtn">Sembunyikan Label</button><button class="btn" id="leftBtn">↶ Putar</button><button class="btn" id="rightBtn">Putar ↷</button><button class="btn" id="resetBtn">Reset</button>
+   <button class="btn primary" id="normalBtn">Tampilan Normal</button><button class="btn" id="explodeBtn">Tampilan terurai</button><button class="btn" id="assembleBtn">Susun Kembali</button><button class="btn" id="labelsBtn">Sembunyikan label</button><button class="btn" id="leftBtn">↶ Putar</button><button class="btn" id="rightBtn">Putar ↷</button><button class="btn" id="resetBtn">Kembali ke awal</button>
    <label class="speed">Kecepatan <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><span id="speedValue">1.0×</span></label>
   </div><div class="canvasfoot">Visualisasi 3D edukatif berbasis WebGL. Detail internal disederhanakan dan bukan model CAD manufaktur.</div>
  </div>
- <aside class="panel side"><h3>Component Explorer</h3><p>Pilih bagian untuk melihat nama dan fungsinya. Mode exploded membantu memperlihatkan susunan komponen.</p>
+ <aside class="panel side"><h3>Daftar bagian katup</h3><p>Pilih nama komponen untuk melihat fungsi dan posisinya. Tampilan terurai membantu memperlihatkan susunan bagian katup.</p>
   <div class="partlist" id="partList"></div>
   <div class="infoBox" id="partInfo"><div class="kicker">Pilih komponen</div><h4>Belum ada bagian dipilih</h4><p>Pilih salah satu nama komponen di atas atau klik label pada model.</p></div>
   <div class="specs"><div class="spec"><span>Jenis katup</span><b>5 port / 2 posisi</b></div><div class="spec"><span>Penggerak</span><b>1 solenoid + pegas</b></div><div class="spec"><span>Koil acuan</span><b>DC 24 V</b></div><div class="spec"><span>Material body</span><b>Aluminium alloy</b></div></div>
@@ -66,7 +76,7 @@ footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-siz
 </section>
 <section id="sim" class="view">
 <div class="panel sim3d-panel">
- <div class="panelhead"><h2>Simulasi 3D Katup 5/2 dan Silinder Kerja Ganda</h2><span class="hint">Koil ON/OFF mengubah posisi spool, aliran udara, dan gerak piston</span></div>
+ <div class="panelhead"><h2>Skema isometrik aliran katup 5/2 dan silinder kerja ganda</h2><span class="hint">Koil ON/OFF mengubah posisi spool, aliran udara, dan gerak piston</span></div>
  <div class="sim3d-stage">
   <div class="sim3d-status" id="sim3dStatus">KONDISI NORMAL • KOIL OFF</div>
   <svg id="sim3dSvg" viewBox="0 0 1100 500" role="img" aria-label="Visualisasi isometrik 3D solenoid valve 5 per 2 dan silinder pneumatik">
@@ -84,7 +94,7 @@ footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-siz
    <!-- subtle technical floor -->
    <path d="M20 420L1080 420M70 455L1025 455M150 390L270 475M340 390L460 475M530 390L650 475M720 390L840 475M910 390L1030 475" stroke="#7f9ab4" stroke-opacity=".11" stroke-width="1" fill="none"/>
    <ellipse cx="590" cy="414" rx="420" ry="26" fill="#030914" opacity=".45" filter="url(#s3Shadow)"/>
-   <text x="38" y="45" class="sim3d-label">SISTEM PNEUMATIK • 5/2 SINGLE SOLENOID SPRING RETURN</text>
+   <text x="38" y="45" class="sim3d-label">SISTEM PNEUMATIK • KATUP 5/2 SATU KOIL, PEGAS BALIK</text>
    <text x="38" y="66" class="sim3d-small">Visualisasi isometrik edukatif — bukan gambar manufaktur</text>
 
    <!-- Pneumatic tubes are behind the cylinder and valve -->
@@ -183,7 +193,7 @@ footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-siz
     <circle cx="343" cy="354" r="9" fill="#d96e70" stroke="#ffd1d0" stroke-width="2"/>
     <path d="M368 393L390 377H661L640 393Z" fill="#53687c" stroke="#a6b6c4"/><rect x="368" y="393" width="272" height="15" rx="3" fill="#263b50" stroke="#788da1"/>
     <text x="500" y="432" class="sim3d-label" text-anchor="middle">SOLENOID VALVE 5/2</text>
-    <text x="256" y="408" class="sim3d-small" text-anchor="middle">KOIL 24 VDC</text>
+    <text x="256" y="408" class="sim3d-small" text-anchor="middle">KOIL 24 V DC</text>
    </g>
 
    <!-- Port / air path captions -->
@@ -247,21 +257,21 @@ footer{max-width:1380px;margin:0 auto;padding:0 24px 30px;color:#8193a8;font-siz
  <div class="canvasfoot">Skema 2D ini melengkapi visualisasi isometrik 3D di atas dengan penamaan port dan hubungan aliran secara lebih sederhana.</div>
  </div>
  <aside class="panel simcontrols"><h3>Kontrol Simulasi</h3><p class="hint">Aktifkan atau matikan koil untuk melihat perpindahan spool dan perubahan jalur udara.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="btn primary" id="coilOn">Koil ON • 24 VDC</button><button class="btn" id="coilOff">Koil OFF</button></div>
-  <div class="state" id="stateCard"><strong id="stateTitle">Koil OFF — pegas menahan posisi awal</strong><p id="stateDesc">Udara P(1) dialirkan ke B(4), sedangkan A(2) dibuang melalui R(3). Silinder berada pada posisi tarik (retract).</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="btn primary" id="coilOn">Koil aktif • 24 VDC</button><button class="btn" id="coilOff">Koil tidak aktif</button></div>
+  <div class="state" id="stateCard"><strong id="stateTitle">Koil tidak aktif — pegas menahan posisi awal</strong><p id="stateDesc">Udara P(1) dialirkan ke B(4), sedangkan A(2) dibuang melalui R(3). Silinder berada pada posisi tarik (retract).</p></div>
   <div class="routebox"><h4>Jalur udara aktif</h4><div class="route" id="routeOne">P(1) → B(4) • Suplai ke sisi B</div><div class="route" id="routeTwo">A(2) → R(3) • Sisi A ke exhaust</div><div class="route" id="routeThree">S(5) • Tertutup</div></div>
   <div class="caution"><b>Catatan keselamatan:</b> ini simulasi edukatif. Gunakan tekanan, tegangan koil, koneksi port, dan prosedur sesuai datasheet katup serta rangkaian keselamatan sebelum praktik fisik. Jangan menghubungkan koil langsung ke output PLC tanpa memeriksa rating/driver.</div>
  </aside>
 </div>
 <div class="two">
  <div class="panel textpanel"><h3>Fungsi lima port pneumatik</h3><div class="portgrid"><div class="port"><b>P (1)</b><small>Suplai udara</small></div><div class="port"><b>A (2)</b><small>Kerja 1</small></div><div class="port"><b>B (4)</b><small>Kerja 2</small></div><div class="port"><b>R (3)</b><small>Exhaust A</small></div><div class="port"><b>S (5)</b><small>Exhaust B</small></div></div><p>Katup 5/2 memiliki lima port dan dua posisi kerja. Dua port kerja A dan B menghubungkan katup ke dua sisi silinder kerja ganda.</p></div>
- <div class="panel textpanel"><h3>Prinsip kerja singkat</h3><ul><li><b>Koil OFF:</b> pegas mengembalikan spool ke posisi normal.</li><li><b>Koil ON:</b> medan elektromagnet menarik armature/pilot sehingga spool berpindah.</li><li>Perpindahan spool mengubah hubungan suplai udara, port kerja, dan exhaust.</li><li>Ketika suplai listrik dilepas, pegas mengembalikan katup ke posisi normal pada konfigurasi single-solenoid spring-return.</li></ul></div>
+ <div class="panel textpanel"><h3>Prinsip kerja singkat</h3><ul><li><b>Koil tidak aktif:</b> pegas mengembalikan spool ke posisi normal.</li><li><b>Koil ON:</b> medan elektromagnet menarik armature/pilot sehingga spool berpindah.</li><li>Perpindahan spool mengubah hubungan suplai udara, port kerja, dan exhaust.</li><li>Ketika suplai listrik dilepas, pegas mengembalikan katup ke posisi normal pada konfigurasi single-solenoid spring-return.</li></ul></div>
 </div>
 </section>
 <section id="info" class="view">
  <div class="two" style="margin-top:0">
   <div class="panel textpanel"><h3>Spesifikasi acuan AirTAC 4V200 Series</h3><p>Model pembelajaran menggunakan acuan konfigurasi 4V210-08, 5 port / 2 posisi, single solenoid dengan spring return. Varian koil yang dijadikan contoh adalah DC 24 V. Kode pemesanan lengkap tetap harus dicocokkan dengan jenis terminal dan ulir port yang tersedia.</p><ul><li>Media kerja: udara terkompresi yang disaring 40 μm.</li><li>Tekanan kerja: 0,15–0,8 MPa.</li><li>Tekanan uji: 1,2 MPa.</li><li>Ukuran port utama masuk/keluar: 1/4 inci; exhaust 1/8 inci untuk varian -08.</li><li>Bahan body: aluminium alloy.</li><li>Koil DC 24 V: konsumsi 3,0 W, toleransi DC ±10%.</li><li>Proteksi koil: IP65 (DIN 40050), kelas isolasi B.</li><li>Waktu aktivasi: ≤0,05 s (nilai katalog).</li></ul></div>
-  <div class="panel textpanel"><h3>Bagian yang ditampilkan pada Exploded View</h3><ul><li>Electrical connector / DIN plug — sambungan listrik koil.</li><li>Coil nut — mengunci rakitan koil.</li><li>Solenoid coil — menghasilkan medan elektromagnet saat diberi tegangan.</li><li>Armature / pilot assembly — meneruskan gaya elektromagnet ke mekanisme pilot.</li><li>Valve body — rumah katup dan jalur udara.</li><li>Spool — mengubah hubungan antarport.</li><li>Spool O-ring / seal — membantu penyekatan antarbagian.</li><li>Return spring — mengembalikan spool saat koil tidak aktif.</li><li>Manual override — pengoperasian manual untuk pengujian/penyetelan.</li><li>End cover / bottom cover — penutup dan penahan rakitan.</li></ul></div>
+  <div class="panel textpanel"><h3>Bagian yang ditampilkan pada Tampilan terurai</h3><ul><li>Electrical connector / DIN plug — sambungan listrik koil.</li><li>Coil nut — mengunci rakitan koil.</li><li>Solenoid coil — menghasilkan medan elektromagnet saat diberi tegangan.</li><li>Armature / pilot assembly — meneruskan gaya elektromagnet ke mekanisme pilot.</li><li>Valve body — rumah katup dan jalur udara.</li><li>Spool — mengubah hubungan antarport.</li><li>Spool O-ring / seal — membantu penyekatan antarbagian.</li><li>Return spring — mengembalikan spool saat koil tidak aktif.</li><li>Manual override — pengoperasian manual untuk pengujian/penyetelan.</li><li>End cover / bottom cover — penutup dan penahan rakitan.</li></ul></div>
  </div>
  <div class="panel textpanel" style="margin-top:16px"><h3>Catatan penggunaan model</h3><p>Model 3D adalah representasi pembelajaran yang disederhanakan berdasarkan struktur dan daftar komponen seri AirTAC 4V200. Bentuk, urutan internal, ukuran, jenis konektor, posisi port, dan kode terminal dapat berbeda sesuai varian. Jangan gunakan model ini sebagai gambar manufaktur atau panduan pembongkaran/perakitan servis tanpa gambar teknik resmi untuk unit yang sebenarnya.</p><p>Hubungan port simulasi ditetapkan sebagai berikut: saat koil ON, P(1)→A(2) dan B(4)→S(5); saat koil OFF, P(1)→B(4) dan A(2)→R(3). Cocokkan orientasi posisi normal dengan simbol pneumatik yang tercetak pada unit yang digunakan.</p></div>
 </section>
@@ -287,12 +297,12 @@ const components=[
 {id:'endcover',name:'End Cover',short:'Penutup ujung',desc:'Penutup ujung berada di sisi akhir valve body dan menutup area mekanisme spool/pegas sesuai konstruksi katup.',location:'Di sisi ujung valve body',material:'Logam'}
 ];
 const info=document.getElementById('partInfo');
-function selectPart(id){selected=id;const c=components.find(x=>x.id===id);if(!c)return;document.querySelectorAll('.partbtn').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));info.innerHTML=`<div class="kicker">Informasi komponen</div><h4>${c.name}</h4><p><b>${c.short}</b><br>${c.desc}</p><p style="margin-top:8px"><b>Lokasi:</b> ${c.location}<br><b>Material:</b> ${c.material}</p>`;draw();}
+function selectPart(id){selected=id;const c=components.find(x=>x.id===id);if(!c)return;document.querySelectorAll('.partbtn').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));info.innerHTML=`<div class="kicker">Informasirmasi komponen</div><h4>${c.name}</h4><p><b>${c.short}</b><br>${c.desc}</p><p style="margin-top:8px"><b>Lokasi:</b> ${c.location}<br><b>Material:</b> ${c.material}</p>`;draw();}
 const plist=document.getElementById('partList');components.forEach(c=>{let b=document.createElement('button');b.className='partbtn';b.dataset.id=c.id;b.innerHTML=`${c.name}<small>${c.short}</small>`;b.onclick=()=>selectPart(c.id);plist.appendChild(b)});
 const VSHADER=`attribute vec3 aPos;attribute vec3 aNormal;attribute vec4 aColor;uniform mat4 uMvp;uniform mat4 uRot;uniform vec3 uOffset;varying vec3 vNormal;varying vec4 vColor;void main(){vec4 p=vec4(aPos+uOffset,1.0);gl_Position=uMvp*p;vNormal=mat3(uRot)*aNormal;vColor=aColor;}`;
 const FSHADER=`precision mediump float;varying vec3 vNormal;varying vec4 vColor;uniform vec3 uLight;uniform float uSelected;void main(){vec3 n=normalize(vNormal);float d=max(dot(n,normalize(uLight)),0.0);float light=0.48+0.52*d;vec3 col=vColor.rgb*light;if(uSelected>0.5){col=mix(col,vec3(0.30,0.85,1.0),0.14);}gl_FragColor=vec4(col,vColor.a);}`;
-function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
-function initGL(){if(!gl)return false;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VSHADER));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FSHADER));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);glReady=true;return true}catch(e){console.error(e);return false}}
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInformasiLog(s));return s}
+function initGL(){if(!gl)return false;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VSHADER));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FSHADER));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInformasiLog(program));gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);glReady=true;return true}catch(e){console.error(e);return false}}
 function perspective(fov,aspect,near,far){let f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0])}
 function lookAt(eye,center,up){let z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
 function matMul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
@@ -379,7 +389,7 @@ for(let m of model.meshes){let off=m.offset.map(v=>v*exploded);gl.uniformMatrix4
 const ov=document.getElementById('overlayCanvas');if(ov){let dpr=canvas.width/(canvas.clientWidth||1);if(ov.width!==canvas.width||ov.height!==canvas.height){ov.width=canvas.width;ov.height=canvas.height;}let ctx=ov.getContext('2d');ctx.clearRect(0,0,ov.width,ov.height);if(showLabels){ctx.save();ctx.scale(dpr,dpr);let labs=[['KOIL',[-1.48,.35,.5],'coil'],['KONEKTOR',[-1.48,1.0,0],'connector'],['BODY VALVE',[.25,.25,.5],'body'],['SPOOL',[1.05,.05,0],'spool'],['PEGAS BALIK',[1.6,.2,0],'spring'],['MANUAL OVERRIDE',[-1.08,-.3,.7],'override'],['BOTTOM COVER',[0,-.55,0],'bottomcover'],['END COVER',[1.22,-.42,.08],'endcover']];for(let [txt,pt,id] of labs){if(exploded<.55&&['spool','spring','bottomcover','endcover','armature'].includes(id))continue;let off=model.meshes.find(m=>m.id===id)?.offset||[0,0,0];let point=[pt[0]+off[0]*exploded,pt[1]+off[1]*exploded,pt[2]+off[2]*exploded];let q=project(point,R,P,V);if(!q)continue;let x=q.x*canvas.clientWidth,y=q.y*canvas.clientHeight;ctx.font='bold 10px system-ui';let w=ctx.measureText(txt).width+14;let right=x>canvas.clientWidth*.55;ctx.strokeStyle=id===selected?'#67e1f1':'#8fa8c2';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(right?-22:22),y-16);ctx.stroke();let bx=x+(right?-w-22:22),by=y-30;ctx.fillStyle='rgba(8,19,32,.92)';ctx.strokeStyle='#536f8a';ctx.beginPath();ctx.roundRect(bx,by,w,20,5);ctx.fill();ctx.stroke();ctx.fillStyle='#edf6ff';ctx.fillText(txt,bx+7,by+13.5);}ctx.restore();}}
 }
 let animFrame=0;function setExploded(v){cancelAnimationFrame(animFrame);let from=exploded,to=v,start=performance.now(),duration=1450/speed;document.getElementById('modeBadge').textContent=v>.5?'EXPLODED VIEW • KOMPONEN BERGERAK':'MENYUSUN KOMPONEN';function step(now){let t=Math.min(1,(now-start)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;exploded=from+(to-from)*ease;draw();if(t<1)animFrame=requestAnimationFrame(step);else document.getElementById('modeBadge').textContent=to>.5?'EXPLODED VIEW':'TAMPILAN NORMAL';}animFrame=requestAnimationFrame(step)}
-document.getElementById('normalBtn').onclick=()=>setExploded(0);document.getElementById('explodeBtn').onclick=()=>setExploded(1);document.getElementById('assembleBtn').onclick=()=>setExploded(0);document.getElementById('labelsBtn').onclick=e=>{showLabels=!showLabels;e.target.textContent=showLabels?'Sembunyikan Label':'Tampilkan Label';};document.getElementById('leftBtn').onclick=()=>{yaw-=.35;draw()};document.getElementById('rightBtn').onclick=()=>{yaw+=.35;draw()};document.getElementById('resetBtn').onclick=()=>{yaw=-.58;pitch=.36;zoom=1.25;setExploded(0);selectPart('body')};document.getElementById('speed').oninput=e=>{speed=parseFloat(e.target.value);document.getElementById('speedValue').textContent=speed.toFixed(1)+'×'};
+document.getElementById('normalBtn').onclick=()=>setExploded(0);document.getElementById('explodeBtn').onclick=()=>setExploded(1);document.getElementById('assembleBtn').onclick=()=>setExploded(0);document.getElementById('labelsBtn').onclick=e=>{showLabels=!showLabels;e.target.textContent=showLabels?'Sembunyikan label':'Tampilkan Label';};document.getElementById('leftBtn').onclick=()=>{yaw-=.35;draw()};document.getElementById('rightBtn').onclick=()=>{yaw+=.35;draw()};document.getElementById('resetBtn').onclick=()=>{yaw=-.58;pitch=.36;zoom=1.25;setExploded(0);selectPart('body')};document.getElementById('speed').oninput=e=>{speed=parseFloat(e.target.value);document.getElementById('speedValue').textContent=speed.toFixed(1)+'×'};
 // tabs
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.tab));if(b.dataset.tab==='model')setTimeout(resize,80)});
 // Simulation logic
@@ -399,7 +409,7 @@ function updateSim3D(on){
  $('sim3dExhaustS')?.classList.toggle('active',on);
  $('sim3dSupply')?.classList.add('active');
 }
-function updateSim(){coilOn=!!coilOn;updateSim3D(coilOn);$('stateTitle').textContent=coilOn?'Koil ON — elektromagnet menggeser spool':'Koil OFF — pegas menahan posisi normal';$('stateDesc').textContent=coilOn?'P(1) terhubung ke A(2), sedangkan B(4) terhubung ke S(5). Silinder bergerak maju (extend). Port R(3) tertutup pada posisi ini.':'P(1) terhubung ke B(4), sedangkan A(2) terhubung ke R(3). Silinder kembali (retract). Port S(5) tertutup pada posisi ini.';$('routeOne').textContent=coilOn?'P(1) → A(2) • Suplai ke sisi A':'P(1) → B(4) • Suplai ke sisi B';$('routeTwo').textContent=coilOn?'B(4) → S(5) • Sisi B ke exhaust':'A(2) → R(3) • Sisi A ke exhaust';$('routeThree').textContent=coilOn?'R(3) • Tertutup':'S(5) • Tertutup';$('routeOne').classList.add('on');$('routeTwo').classList.add('on');$('routeThree').classList.remove('on');$('coilOn').classList.toggle('active',coilOn);$('coilOff').classList.toggle('active',!coilOn);$('posLeft').setAttribute('stroke',coilOn?'#5fd2e5':'#6c839c');$('posLeft').setAttribute('fill',coilOn?'#16495a':'#20374e');$('posRight').setAttribute('stroke',coilOn?'#465d76':'#5fd2e5');$('posRight').setAttribute('fill',coilOn?'#142337':'#16495a');$('cylStatus').textContent='Silinder: '+(coilOn?'EXTEND':'RETRACT');$('piston').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('piston').style.transformBox='fill-box';$('piston').style.transformOrigin='center';$('rod').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('rod').style.transformBox='fill-box';$('rod').style.transformOrigin='center';$('aToCyl').setAttribute('stroke',coilOn?'#57cde2':'#445a70');$('bToCyl').setAttribute('stroke',coilOn?'#445a70':'#e7ad63');$('exhaustR').style.opacity=coilOn?'.12':'1';$('exhaustS').style.opacity=coilOn?'1':'.12';$('supplyFlow').style.opacity='1';$('aToCyl').classList.toggle('flow',coilOn);$('bToCyl').classList.toggle('flow',!coilOn);$('exhaustR').classList.toggle('flow',!coilOn);$('exhaustS').classList.toggle('flow',coilOn);}
+function updateSim(){coilOn=!!coilOn;updateSim3D(coilOn);$('stateTitle').textContent=coilOn?'Koil ON — elektromagnet menggeser spool':'Koil tidak aktif — pegas menahan posisi normal';$('stateDesc').textContent=coilOn?'P(1) terhubung ke A(2), sedangkan B(4) terhubung ke S(5). Silinder bergerak maju (extend). Port R(3) tertutup pada posisi ini.':'P(1) terhubung ke B(4), sedangkan A(2) terhubung ke R(3). Silinder kembali (retract). Port S(5) tertutup pada posisi ini.';$('routeOne').textContent=coilOn?'P(1) → A(2) • Suplai ke sisi A':'P(1) → B(4) • Suplai ke sisi B';$('routeTwo').textContent=coilOn?'B(4) → S(5) • Sisi B ke exhaust':'A(2) → R(3) • Sisi A ke exhaust';$('routeThree').textContent=coilOn?'R(3) • Tertutup':'S(5) • Tertutup';$('routeOne').classList.add('on');$('routeTwo').classList.add('on');$('routeThree').classList.remove('on');$('coilOn').classList.toggle('active',coilOn);$('coilOff').classList.toggle('active',!coilOn);$('posLeft').setAttribute('stroke',coilOn?'#5fd2e5':'#6c839c');$('posLeft').setAttribute('fill',coilOn?'#16495a':'#20374e');$('posRight').setAttribute('stroke',coilOn?'#465d76':'#5fd2e5');$('posRight').setAttribute('fill',coilOn?'#142337':'#16495a');$('cylStatus').textContent='Silinder: '+(coilOn?'EXTEND':'RETRACT');$('piston').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('piston').style.transformBox='fill-box';$('piston').style.transformOrigin='center';$('rod').style.transform=coilOn?'translateX(42px)':'translateX(0px)';$('rod').style.transformBox='fill-box';$('rod').style.transformOrigin='center';$('aToCyl').setAttribute('stroke',coilOn?'#57cde2':'#445a70');$('bToCyl').setAttribute('stroke',coilOn?'#445a70':'#e7ad63');$('exhaustR').style.opacity=coilOn?'.12':'1';$('exhaustS').style.opacity=coilOn?'1':'.12';$('supplyFlow').style.opacity='1';$('aToCyl').classList.toggle('flow',coilOn);$('bToCyl').classList.toggle('flow',!coilOn);$('exhaustR').classList.toggle('flow',!coilOn);$('exhaustS').classList.toggle('flow',coilOn);}
 $('coilOn').onclick=()=>{coilOn=true;updateSim()};$('coilOff').onclick=()=>{coilOn=false;updateSim()};updateSim();
 // render and fallback
 if(glReady||fallbackCtx){resize();window.addEventListener('resize',resize);selectPart('body')}else{document.querySelector('.canvaswrap').innerHTML='<div style="padding:40px;color:#fff">Perender grafis tidak tersedia di browser ini.</div>';}

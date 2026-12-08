@@ -1,0 +1,16 @@
+CARA MEMPERBARUI WEBSITE ELECTROAR LAB DI GITHUB
+
+1. Unduh file ZIP revisi terbaru dan ekstrak di komputer.
+2. Buka repository ElectroLab-ARK4 di GitHub.
+3. Pilih Add file > Upload files.
+4. Buka folder hasil ekstrak. Pilih SELURUH ISI folder (index.html, .nojekyll, README.md, assets, materi-1, materi-2, dan file catatan). Jangan unggah file ZIP-nya.
+5. Seret seluruh isi folder ke area upload GitHub. Pastikan folder assets, materi-1, dan materi-2 tetap menjadi folder di root repository.
+6. Tunggu unggahan selesai. Isi Commit message: "Perapian tampilan dan konten ElectroAR Lab".
+7. Klik Commit changes.
+8. GitHub Pages yang sudah aktif tidak perlu diatur ulang. Tunggu deployment selesai, lalu muat ulang website.
+
+PENTING:
+- Jangan menghapus folder materi-1, materi-2, atau assets.
+- index.html harus tetap berada di root repository.
+- Jika GitHub menampilkan file dengan nama sama, unggah pada jalur yang sama agar versi lama diperbarui.
+- Jika perubahan belum terlihat, lakukan hard refresh (Ctrl+F5) atau buka melalui jendela Incognito.

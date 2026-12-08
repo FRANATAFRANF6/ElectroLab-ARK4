@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Omron SYSMAC CP1H — 3D Interactive PLC Teardown &amp; AR Scan Studio</title>
+    <title>Omron SYSMAC CP1H — Model 3D dan eksplorasi komponen</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -123,7 +123,7 @@
             border-color: rgba(56, 189, 248, 0.8) !important;
             box-shadow: 0 0 16px rgba(14, 165, 233, 0.3);
         }
-        /* AR Scanner Laser Sweep Animation */
+        /* Animasi garis pemindaian QR */
         @keyframes laserSweep {
             0% { top: 8%; opacity: 0.45; }
             50% { top: 88%; opacity: 1; }
@@ -139,26 +139,38 @@
             border-radius: 999px;
             animation: laserSweep 2.1s ease-in-out infinite;
         }
-    </style>
+    /* Antarmuka disederhanakan: fokus pada model PLC dan fungsi pembelajaran. */
+
+    /* Gaya antarmuka teknis: kurangi blur, glow, dan radius berlebihan. */
+    .glass-panel { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:0 5px 18px rgba(0,0,0,.22) !important; border-radius:10px !important; }
+    .scanner-laser { box-shadow:none !important; opacity:.7; }
+    .animate-ping { animation:none !important; }
+    .shadow-2xl,.shadow-xl,.shadow-lg,.shadow-md { box-shadow:0 5px 18px rgba(0,0,0,.22) !important; }
+    .rounded-3xl { border-radius:12px !important; }
+    .rounded-2xl { border-radius:10px !important; }
+    .rounded-xl { border-radius:8px !important; }
+
+</style>
+  <link rel="stylesheet" href="../assets/electroar-module.css">
 </head>
 <body class="text-slate-100">
 
-    <!-- Live Device Camera & Photo Backdrop for AR / Scan Mode -->
+    <!-- Live Device Camera & Photo Backdrop for kamera dan pemindaian QR -->
     <video id="ar-video" autoplay playsinline muted class="fixed inset-0 w-full h-full object-cover hidden z-0 pointer-events-none"></video>
     <img id="ar-photo-backdrop" alt="Hasil Foto Kamera" class="fixed inset-0 w-full h-full object-cover hidden z-0 pointer-events-none" />
     <input type="file" id="ar-file-input" accept="image/*" capture="environment" class="hidden" />
 
-    <!-- 3D WebGL Viewport (Transparent when AR Camera is active) -->
+    <!-- 3D WebGL Viewport (Transparent when kamera is active) -->
     <div id="canvas-container"></div>
 
-    <!-- AR SCANNER VIEWFINDER HUD -->
+    <!-- PEMINDAIAN QR MODUL -->
     <div id="ar-scanner-hud" class="fixed inset-0 z-10 pointer-events-none hidden flex flex-col items-center justify-between pt-20 pb-36 sm:pt-24 sm:pb-28 px-4">
         <!-- Top AR Status Pill -->
         <div class="pointer-events-auto glass-panel px-3 py-2 rounded-2xl border border-cyan-400/40 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 shadow-xl">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-            <span id="ar-status-label" class="text-[11px] sm:text-xs font-semibold text-cyan-200">Menunggu Scan Kartu Kode QR...</span>
+            <span id="ar-status-label" class="text-[11px] sm:text-xs font-semibold text-cyan-200">Menunggu pemindaian QR modul...</span>
             <button id="btn-ar-show-card" title="Tampilkan / Unduh Kartu Kode Scan" class="px-2 py-1 rounded-lg bg-indigo-600/40 hover:bg-indigo-500/60 text-[11px] font-bold text-indigo-200 border border-indigo-400/50 transition">
-                🪪 Kartu Scan
+                🪪 Kartu QR
             </button>
             <button id="btn-ar-switch" title="Ganti Kamera Depan/Belakang" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-600 transition">
                 🔄 Balik
@@ -167,7 +179,7 @@
                 📷 Foto
             </button>
             <button id="btn-ar-close" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/45 text-rose-300 text-[11px] font-bold transition">
-                Tutup AR
+                Tutup kamera
             </button>
         </div>
 
@@ -179,10 +191,10 @@
             <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-cyan-400 rounded-br-xl"></div>
             <div id="ar-laser-line" class="scanner-laser"></div>
             <span id="ar-reticle-hint" class="px-3 py-1.5 rounded-lg bg-slate-950/80 text-[10px] sm:text-[11px] font-mono-tech text-cyan-300 border border-cyan-500/40 text-center shadow-lg">
-                ARAHKAN KE KARTU KODE SCAN
+                ARAHKAN KE KARTU QR CP1H
             </span>
             <span class="mt-1.5 px-2 py-0.5 rounded bg-slate-950/70 text-[9px] text-slate-300">
-                3D PLC akan muncul otomatis setelah terbaca
+                QR membuka model pada pratinjau kamera; belum ada pelacakan posisi marker
             </span>
         </div>
 
@@ -190,8 +202,8 @@
         <div class="pointer-events-auto flex flex-col items-center gap-2 w-full max-w-md">
             <div id="ar-scan-result" class="hidden w-full glass-panel rounded-2xl p-3.5 border border-emerald-400/50 shadow-2xl">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                        KODE TERBACA • <span id="scan-confidence">98.6%</span>
+                    <span class="result-state text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                        MODEL 3D DITAMPILKAN
                     </span>
                     <button id="btn-reset-ar-scan" class="text-amber-300 hover:text-amber-200 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-600">
                         Sembunyikan &amp; Scan Ulang
@@ -199,11 +211,11 @@
                 </div>
                 <h4 id="scan-detected-title" class="text-xs sm:text-sm font-bold text-white">OMRON SYSMAC CP1H-XA40DR-A</h4>
                 <p id="scan-detected-desc" class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                    Marker AR terverifikasi. Model 3D PLC ditampilkan — geser slider Teardown di bawah untuk membedah isi dalamnya!
+                    Model ditampilkan di atas pratinjau kamera. Posisi dan orientasi model belum mengikuti posisi kartu QR.
                 </p>
                 <div class="grid grid-cols-2 gap-2 mt-2.5">
                     <button id="btn-scan-explode" class="py-1.5 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold transition">
-                        Pecahkan 3D di AR
+                        Uraikan model 3D
                     </button>
                     <button id="btn-scan-inspect" class="py-1.5 px-2.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-400/40 text-cyan-200 text-[11px] font-semibold transition">
                         Lihat Cara Kerja
@@ -216,18 +228,18 @@
                     <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
                     <line x1="4" y1="12" x2="20" y2="12"></line>
                 </svg>
-                <span id="label-trigger-scan">Scan Kode Sekarang</span>
+                <span id="label-trigger-scan">Periksa kode QR</span>
             </button>
         </div>
     </div>
 
-    <!-- AR SCAN CODE CARD MODAL (Generates & Downloads High-Res Scannable QR/AR Target Image) -->
+    <!-- AR PINDAI CODE CARD MODAL (Generates & Downloads High-Res Scannable QR/AR Target Image) -->
     <div id="scan-card-modal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl p-4 sm:p-5 w-full max-w-lg border border-cyan-400/40 shadow-2xl flex flex-col gap-3">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">AR TARGET &amp; QR MARKER</span>
-                    <h3 class="text-sm sm:text-base font-bold text-white mt-1">Kartu Kode Scan Omron CP1H</h3>
+                    <span class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">KARTU QR CP1H</span>
+                    <h3 class="text-sm sm:text-base font-bold text-white mt-1">Kartu QR modul CP1H</h3>
                 </div>
                 <button id="btn-close-scan-card" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -242,7 +254,7 @@
             </div>
 
             <p class="text-[11px] text-slate-300 leading-relaxed">
-                <strong>Cara Menggunakan:</strong> Unduh gambar kartu di atas (atau tampilkan di layar laptop/HP lain), lalu buka tombol <strong>Scan AR</strong> di aplikasi ini dan arahkan kamera ke QR Code pada kartu untuk memunculkan PLC 3D secara otomatis.
+                <strong>Cara Menggunakan:</strong> Unduh gambar kartu di atas (atau tampilkan di layar laptop/HP lain), lalu buka tombol <strong>Kamera dan QR</strong> di aplikasi ini dan arahkan kamera ke QR Code pada kartu untuk memunculkan PLC 3D secara otomatis.
             </p>
 
             <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -252,14 +264,14 @@
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
-                    <span>Unduh Kartu Scan (PNG)</span>
+                    <span>Unduh Kartu QR (PNG)</span>
                 </button>
                 <button id="btn-start-scan-from-modal" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
                         <circle cx="12" cy="12" r="3"></circle>
                     </svg>
-                    <span>Buka Kamera Scan</span>
+                    <span>Buka kamera untuk QR</span>
                 </button>
             </div>
         </div>
@@ -272,7 +284,7 @@
     <div id="hover-tooltip" class="fixed pointer-events-none z-30 hidden px-3 py-1.5 rounded-lg glass-panel text-xs font-medium text-sky-300 border border-sky-400/40 shadow-lg transition-opacity duration-150">
         <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-            <span id="tooltip-text">Komponen PLC</span>
+            <span id="tooltip-text">Bagian PLC</span>
         </div>
     </div>
 
@@ -293,27 +305,24 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h1 class="text-sm sm:text-base font-bold tracking-tight leading-none">OMRON SYSMAC CP1H</h1>
-                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                        RUN 24VDC
-                    </span>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700/60 text-slate-200 border border-slate-600">XA40DR-A · Catu AC</span>
                 </div>
-                <p id="header-subtitle" class="text-[11px] text-slate-300 mt-0.5">3D PLC Studio, AR Scan, Furnitur &amp; Teardown</p>
+                <p id="header-subtitle" class="text-[11px] text-slate-300 mt-0.5">Model 3D, komponen, dan simulasi PLC</p>
             </div>
         </div>
 
-        <!-- Top Right Utility Actions: Scan AR, Kartu Scan, Theme, Screenshot PNG, Reset -->
+        <!-- Top Right Utility Actions: Kamera dan QR, Kartu QR, Theme, Screenshot PNG, Reset -->
         <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-            <!-- Open AR Camera & Scanner Button -->
-            <button id="btn-open-ar" title="Buka Kamera & Scan PLC (AR)" class="glass-panel bg-cyan-600/25 hover:bg-cyan-500/35 border-cyan-400/50 active:scale-95 transition-all rounded-xl px-2.5 sm:px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold text-cyan-300 shadow-md">
+            <!-- Open camera and QR scanner -->
+            <button id="btn-open-ar" title="Buka kamera dan pindai QR untuk menampilkan model" class="glass-panel bg-cyan-600/25 hover:bg-cyan-500/35 border-cyan-400/50 active:scale-95 transition-all rounded-xl px-2.5 sm:px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold text-cyan-300 shadow-md">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                 </svg>
-                <span>Scan AR</span>
+                <span>Kamera dan QR</span>
             </button>
 
-            <!-- View / Download AR Scan Code Card -->
+            <!-- View / Download Pemindaian QR Code Card -->
             <button id="btn-open-scan-card" title="Lihat & Unduh Gambar Kartu Kode Scan" class="glass-panel bg-indigo-600/25 hover:bg-indigo-500/35 border-indigo-400/50 active:scale-95 transition-all rounded-xl px-2.5 sm:px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold text-indigo-300 shadow-md">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7"></rect>
@@ -321,16 +330,16 @@
                     <rect x="3" y="14" width="7" height="7"></rect>
                     <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z"></path>
                 </svg>
-                <span class="hidden sm:inline">Kartu Scan</span>
+                <span class="hidden sm:inline">Kartu QR</span>
             </button>
 
             <!-- Theme Toggle (Studio Dark / Studio Light) -->
-            <button id="btn-theme" title="Ganti Latar Studio (Gelap / Terang)" class="glass-panel hover:bg-slate-800/90 active:scale-95 transition-all rounded-xl p-2.5 sm:px-3 sm:py-2.5 flex items-center gap-1.5 text-xs font-medium">
+            <button id="btn-theme" title="Ganti tampilan gelap / terang" class="glass-panel hover:bg-slate-800/90 active:scale-95 transition-all rounded-xl p-2.5 sm:px-3 sm:py-2.5 flex items-center gap-1.5 text-xs font-medium">
                 <svg id="icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="5"></circle>
                     <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
                 </svg>
-                <span class="hidden md:inline">Studio</span>
+                <span class="hidden md:inline">Tampilan</span>
             </button>
 
             <!-- Screenshot PNG Button -->
@@ -353,22 +362,22 @@
         </div>
     </header>
 
-    <!-- CINEMATIC TOUR OVERLAY BANNER -->
+    <!-- COMPONENT TOUR OVERLAY -->
     <div id="tour-banner" class="fixed top-20 sm:top-20 left-1/2 -translate-x-1/2 z-20 hidden w-[92%] max-w-xl">
         <div class="glass-panel rounded-2xl p-3.5 sm:p-4 border border-amber-400/40 shadow-2xl">
             <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono-tech text-[10px] font-bold uppercase tracking-wider border border-amber-400/30">
-                        Cinematic Tour • <span id="tour-step-count">1/6</span>
+                        Jelajah bagian • <span id="tour-step-count">1/6</span>
                     </span>
-                    <h3 id="tour-title" class="text-xs sm:text-sm font-bold text-white">Ikhtisar Unit CP1H</h3>
+                    <h3 id="tour-title" class="text-xs sm:text-sm font-bold text-white">Bagian luar unit CP1H</h3>
                 </div>
                 <button id="btn-stop-tour" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-[11px] font-semibold transition">
-                    Stop Tour
+                    Hentikan tur
                 </button>
             </div>
             <p id="tour-desc" class="text-xs text-slate-300 leading-relaxed mb-2.5">
-                Memeriksa arsitektur eksternal Omron SYSMAC CP1H dengan port komunikasi ganda dan blok terminal 24VDC.
+                Mengamati bagian luar unit CP1H: terminal I/O, indikator, port, dan pilihan komunikasi sesuai konfigurasi unit.
             </p>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div id="tour-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-300" style="width: 16%;"></div>
@@ -380,7 +389,7 @@
     <aside id="inspector-panel" class="fixed right-3 sm:right-4 top-20 sm:top-24 z-20 hidden w-[calc(100vw-24px)] sm:w-80 max-h-[52vh] sm:max-h-[64vh] overflow-y-auto glass-panel rounded-2xl p-4 border border-sky-400/30 transition-all">
         <div class="flex items-start justify-between gap-2 mb-2">
             <div>
-                <span id="insp-category" class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">SUBSYSTEM</span>
+                <span id="insp-category" class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">BAGIAN UNIT</span>
                 <h2 id="insp-title" class="text-sm sm:text-base font-bold mt-1.5 leading-snug">Nama Komponen</h2>
             </div>
             <button id="btn-close-inspector" class="p-1.5 rounded-lg hover:bg-slate-700/60 text-slate-400 hover:text-white transition" title="Tutup Detail">
@@ -390,7 +399,7 @@
             </button>
         </div>
         <p id="insp-desc" class="text-xs text-slate-300 leading-relaxed mb-2.5">
-            Deskripsi teknis komponen internal PLC.
+            Deskripsi bagian PLC yang ditampilkan pada model 3D.
         </p>
         <div class="mb-3 p-2.5 rounded-xl bg-sky-950/60 border border-sky-500/30">
             <div class="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-sky-300 mb-1">Cara Kerja &amp; Fungsi Sistem</div>
@@ -407,20 +416,18 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <path d="M21 21l-4.35-4.35"></path>
                 </svg>
-                Fokus Kamera
+                Fokus ke bagian
             </button>
-            <button id="btn-delete-spawned" class="hidden py-2 px-3 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-semibold transition">
-                Hapus
-            </button>
+            <button id="btn-delete-spawned" class="hidden py-2 px-3 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-semibold transition">Hapus</button>
         </div>
     </aside>
 
-    <!-- WORKING PRINCIPLE & LIVE SCAN CYCLE DRAWER ("Cara Kerja") -->
+    <!-- WORKING PRINCIPLE & LIVE PINDAI CYCLE DRAWER ("Cara Kerja") -->
     <section id="working-principle-drawer" class="fixed left-3 sm:left-4 top-20 sm:top-24 z-20 hidden w-[calc(100vw-24px)] sm:w-96 max-h-[54vh] sm:max-h-[65vh] overflow-y-auto glass-panel rounded-2xl p-4 border border-cyan-400/35 shadow-2xl">
         <div class="flex items-start justify-between gap-2 mb-2.5">
             <div>
                 <span class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">PRINSIP KERJA &amp; SIMULASI</span>
-                <h2 class="text-sm sm:text-base font-bold mt-1 text-white">Cara Kerja PLC Omron CP1H</h2>
+                <h2 class="text-sm sm:text-base font-bold mt-1 text-white">Urutan kerja PLC Omron CP1H</h2>
             </div>
             <button id="btn-close-working" class="p-1.5 rounded-lg hover:bg-slate-700/60 text-slate-400 hover:text-white transition" title="Tutup Panel">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -429,11 +436,11 @@
             </button>
         </div>
 
-        <!-- 3D Signal Flow Toggle -->
+        <!-- Visualisasi alur sinyal -->
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/85 border border-slate-700 mb-3">
             <div>
-                <div class="text-xs font-semibold text-cyan-300">Visualisasi Aliran Sinyal 3D</div>
-                <div class="text-[10px] text-slate-400">Pulsa arus 24VDC, logika CPU &amp; relay</div>
+                <div class="text-xs font-semibold text-cyan-300">Ilustrasi alur sinyal</div>
+                <div class="text-[10px] text-slate-400">Ilustrasi alur input, proses CPU, dan status output</div>
             </div>
             <button id="btn-toggle-flow" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition">
                 Aktif
@@ -443,7 +450,7 @@
         <!-- Interactive Field Input Simulator -->
         <div class="mb-3 p-3 rounded-xl bg-slate-900/85 border border-slate-700/80">
             <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-slate-200">Simulasi Input Lapangan (24VDC)</span>
+                <span class="text-[11px] font-bold text-slate-200">Contoh simulasi input digital (24 VDC)</span>
                 <span id="sim-relay-status" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">OUT 100.00: OFF</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 mb-2.5">
@@ -454,70 +461,69 @@
                 </button>
                 <button id="sim-in-1" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left transition">
                     <div class="text-[10px] font-mono-tech text-sky-400">IN 00.01</div>
-                    <div class="text-[11px] font-semibold text-white">Auto Latch</div>
+                    <div class="text-[11px] font-semibold text-white">Pengunci otomatis</div>
                     <div id="sim-in-1-state" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">● 0V (OFF)</div>
                 </button>
                 <button id="sim-in-2" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left transition">
                     <div class="text-[10px] font-mono-tech text-rose-400">IN 00.02</div>
-                    <div class="text-[11px] font-semibold text-white">Stop / Reset</div>
+                    <div class="text-[11px] font-semibold text-white">Henti / Reset</div>
                     <div id="sim-in-2-state" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">● 0V (OFF)</div>
                 </button>
             </div>
             <!-- Live Ladder Logic Mini Diagram -->
             <div class="p-2 rounded-lg bg-black/60 border border-slate-800 font-mono-tech text-[10px] text-emerald-300 leading-relaxed">
-                <div class="text-slate-400 mb-0.5">// Ladder Logic CP1H (0.10 µs/step):</div>
+                <div class="text-slate-400 mb-0.5">// Contoh logika dasar PLC CP1H:</div>
                 <div id="ladder-rung-line">|--[00.00]--+--[/00.02]--(OUT 100.00)--|</div>
             </div>
         </div>
 
-        <!-- 4-Stage PLC Scan Cycle Explanation -->
+        <!-- PLC processing sequence -->
         <div class="space-y-2">
-            <div class="text-[11px] font-bold text-slate-200 uppercase tracking-wider">4 Tahap Siklus Scan (Scan Cycle)</div>
+            <div class="text-[11px] font-bold text-slate-200 uppercase tracking-wider">Urutan pemrosesan PLC</div>
             <div id="scan-stage-0" class="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 transition-all">
                 <div class="flex items-center justify-between text-xs font-bold text-sky-300">
-                    <span>1. Input Scan (Pembacaan Sensor)</span>
-                    <span class="font-mono-tech text-[10px]">~15 µs</span>
+                    <span>1. Pembacaan masukan (Input Scan)</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                    Tegangan 24VDC dari terminal atas melewati <strong>Optocoupler</strong> untuk isolasi optik, lalu status logika (0/1) disalin ke memori CIO Input.
+                    Status ON/OFF dari terminal input dibaca dan diperbarui pada area memori input PLC. Tegangan dan jenis rangkaian input harus mengikuti tipe unit serta diagram pengawatan.
                 </p>
             </div>
             <div id="scan-stage-1" class="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 transition-all">
                 <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
-                    <span>2. Program Execution (CPU RISC 32-Bit)</span>
-                    <span class="font-mono-tech text-[10px]">0.10 µs/inst</span>
+                    <span>2. Eksekusi program oleh CPU</span>
+                    <span class="font-mono-tech text-[10px]">min. 0,10 µs per instruksi*</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                    Prosesor RISC mengeksekusi instruksi Ladder Logic di memori Flash dari baris atas ke bawah dan memperbarui register status output.
+                    CPU mengeksekusi instruksi program berdasarkan status input, kemudian memperbarui status keluaran sesuai hasil logika program.
                 </p>
             </div>
             <div id="scan-stage-2" class="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 transition-all">
                 <div class="flex items-center justify-between text-xs font-bold text-amber-300">
-                    <span>3. Output Refresh (Aktivasi Relay)</span>
-                    <span class="font-mono-tech text-[10px]">~20 µs</span>
+                    <span>3. Pembaruan keluaran (Output Refresh)</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                    Sinyal dikirim melalui pin inter-board ke <strong>PCB Catu Daya &amp; Relay</strong> untuk memberi arus pada kumparan relay Omron sehingga kontak beban menutup.
+                    Status keluaran diteruskan ke rangkaian output. Pada tipe DR, kontak relay berubah sesuai logika program dan digunakan untuk mengendalikan beban eksternal melalui pengawatan yang benar.
                 </p>
             </div>
             <div id="scan-stage-3" class="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 transition-all">
                 <div class="flex items-center justify-between text-xs font-bold text-purple-300">
-                    <span>4. Peripheral &amp; Comm Servicing</span>
+                    <span>4. Layanan periferal dan komunikasi</span>
                     <span class="font-mono-tech text-[10px]">RS232/485/USB</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                    CPU melayani komunikasi serial HMI (RS-232C), jaringan inverter Modbus (RS-485), port USB CX-Programmer, serta diagnostik baterai.
+                    CPU melayani komunikasi melalui port peripheral USB dan papan opsi serial yang dipasang. Jenis komunikasi yang tersedia bergantung pada opsi dan konfigurasi unit.
                 </p>
             </div>
         </div>
+        <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">* 0,10 µs adalah waktu eksekusi minimum instruksi dasar pada spesifikasi CP1H, bukan waktu total satu siklus scan. Nilai aktual bergantung pada instruksi dan konfigurasi.</p>
     </section>
 
     <!-- COMPLETE COMPONENTS ENCYCLOPEDIA DRAWER ("Penjelasan Tiap Komponen") -->
     <section id="components-list-drawer" class="fixed left-3 sm:left-4 top-20 sm:top-24 z-20 hidden w-[calc(100vw-24px)] sm:w-96 max-h-[54vh] sm:max-h-[65vh] overflow-y-auto glass-panel rounded-2xl p-4 border border-indigo-400/35 shadow-2xl">
         <div class="flex items-start justify-between gap-2 mb-2.5">
             <div>
-                <span class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">ARSITEKTUR INTERNAL (10 MODUL)</span>
-                <h2 class="text-sm sm:text-base font-bold mt-1 text-white">Penjelasan Tiap Komponen PLC</h2>
+                <span class="text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">BAGIAN YANG DITAMPILKAN</span>
+                <h2 class="text-sm sm:text-base font-bold mt-1 text-white">Daftar komponen PLC</h2>
             </div>
             <button id="btn-close-comp-list" class="p-1.5 rounded-lg hover:bg-slate-700/60 text-slate-400 hover:text-white transition" title="Tutup Daftar">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -526,115 +532,14 @@
             </button>
         </div>
         <p class="text-[11px] text-slate-300 mb-3 leading-relaxed">
-            Ketuk salah satu modul di bawah untuk memecah PLC secara otomatis, menyorot komponen di layar 3D, dan melihat penjelasan teknis lengkapnya.
+            Pilih bagian untuk menyorotnya pada model 3D dan membaca fungsi. Visualisasi internal disederhanakan; detail konstruksi, material, dan nomor komponen harus dicocokkan dengan manual unit yang digunakan.
         </p>
         <div id="components-directory-items" class="space-y-2">
             <!-- Populated dynamically from COMPONENT_INFO -->
         </div>
     </section>
 
-    <!-- FURNITURE, DECORATION & INDUSTRIAL MODULES DRAWER ("Furnitur & Dekorasi") -->
-    <div id="add-object-drawer" class="fixed bottom-32 sm:bottom-24 left-1/2 -translate-x-1/2 z-30 hidden w-[94%] max-w-xl max-h-[58vh] overflow-y-auto glass-panel rounded-2xl p-3.5 sm:p-4 border border-emerald-400/35 shadow-2xl">
-        <div class="flex items-center justify-between mb-2.5">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <h3 class="text-xs sm:text-sm font-bold">Furnitur Ruang Kontrol &amp; Pilihan Dekorasi</h3>
-            </div>
-            <button id="btn-close-add" class="p-1 rounded-lg hover:bg-slate-700/60 text-slate-400 hover:text-white">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path d="M18 6L6 18M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-
-        <!-- 1. Room & Furniture Environment Selector -->
-        <div class="mb-3">
-            <div class="text-[10px] font-mono-tech uppercase tracking-wider text-emerald-300 mb-1.5">1. Pilihan Furnitur Utama (Ruangan)</div>
-            <div class="grid grid-cols-3 gap-2">
-                <button data-env="workbench" class="env-preset-btn flex flex-col items-center text-center p-2 rounded-xl bg-emerald-600/30 border border-emerald-400 transition active:scale-95">
-                    <span class="text-base mb-0.5">🛠️</span>
-                    <span class="text-[11px] font-semibold text-white">Meja Teknisi ESD</span>
-                    <span class="text-[9px] text-slate-300">Meja Kayu &amp; Matras</span>
-                </button>
-                <button data-env="cabinet" class="env-preset-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-emerald-600/20 border border-slate-700 transition active:scale-95">
-                    <span class="text-base mb-0.5">🗄️</span>
-                    <span class="text-[11px] font-semibold text-white">Kabinet Panel</span>
-                    <span class="text-[9px] text-slate-400">Box Baja RAL 7035</span>
-                </button>
-                <button data-env="studio" class="env-preset-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-emerald-600/20 border border-slate-700 transition active:scale-95">
-                    <span class="text-base mb-0.5">🌐</span>
-                    <span class="text-[11px] font-semibold text-white">Studio Grid</span>
-                    <span class="text-[9px] text-slate-400">Lantai Minimalis</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 2. Realistic Decorations & Engineer Desk Props -->
-        <div class="mb-3">
-            <div class="text-[10px] font-mono-tech uppercase tracking-wider text-sky-300 mb-1.5">2. Dekorasi &amp; Peralatan Realistis</div>
-            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                <button data-spawn="desk_lamp" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">💡</span>
-                    <span class="text-[10px] font-semibold">Lampu Meja</span>
-                    <span class="text-[8px] text-slate-400">LED Artikulasi</span>
-                </button>
-                <button data-spawn="laptop_hmi" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">💻</span>
-                    <span class="text-[10px] font-semibold">Laptop PLC</span>
-                    <span class="text-[8px] text-slate-400">CX-Programmer</span>
-                </button>
-                <button data-spawn="multimeter_tools" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">📟</span>
-                    <span class="text-[10px] font-semibold">Multimeter</span>
-                    <span class="text-[8px] text-slate-400">&amp; Obeng VDE</span>
-                </button>
-                <button data-spawn="wiring_duct" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">🔌</span>
-                    <span class="text-[10px] font-semibold">Wiring Duct</span>
-                    <span class="text-[8px] text-slate-400">Saluran Kabel</span>
-                </button>
-                <button data-spawn="desk_decor" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">🪴</span>
-                    <span class="text-[10px] font-semibold">Dekorasi</span>
-                    <span class="text-[8px] text-slate-400">Mug &amp; Tanaman</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 3. Industrial Automation Modules -->
-        <div>
-            <div class="text-[10px] font-mono-tech uppercase tracking-wider text-amber-300 mb-1.5">3. Modul Ekspansi &amp; Hardware Panel</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <button data-spawn="din_rail" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-amber-600/25 border border-slate-700 hover:border-amber-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">🔩</span>
-                    <span class="text-[10px] font-semibold">DIN Rail TS35</span>
-                    <span class="text-[8px] text-slate-400">Rel Panel 35mm</span>
-                </button>
-                <button data-spawn="exp_module" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-amber-600/25 border border-slate-700 hover:border-amber-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">🎛️</span>
-                    <span class="text-[10px] font-semibold">CP1W-40EDR</span>
-                    <span class="text-[8px] text-slate-400">Ekspansi 40 I/O</span>
-                </button>
-                <button data-spawn="psu_module" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-amber-600/25 border border-slate-700 hover:border-amber-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">⚡</span>
-                    <span class="text-[10px] font-semibold">PSU S8VK 24V</span>
-                    <span class="text-[8px] text-slate-400">Catu Daya 120W</span>
-                </button>
-                <button data-spawn="sensor_kit" class="spawn-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-amber-600/25 border border-slate-700 hover:border-amber-400/50 transition active:scale-95">
-                    <span class="text-base mb-0.5">📡</span>
-                    <span class="text-[10px] font-semibold">Sensor M12</span>
-                    <span class="text-[8px] text-slate-400">Proximity &amp; Kabel</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Dekorasi / Objek aktif: <strong id="spawned-count" class="text-emerald-400 font-mono-tech">0</strong></span>
-            <button id="btn-clear-spawned" class="text-rose-400 hover:text-rose-300 font-semibold transition">Bersihkan Dekorasi</button>
-        </div>
-    </div>
-
-    <!-- CAMERA PRESETS POPOVER -->
+    <!-- Pilihan sudut kamera -->
     <div id="camera-drawer" class="fixed bottom-32 sm:bottom-24 right-3 sm:right-6 z-30 hidden w-56 glass-panel rounded-2xl p-3 border border-sky-400/30 shadow-2xl">
         <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2 px-1">Sudut Kamera</div>
         <div class="space-y-1 text-xs">
@@ -643,7 +548,7 @@
                 <span class="text-[10px] font-mono-tech text-slate-400">1</span>
             </button>
             <button data-cam="pcb" class="cam-preset-btn w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center justify-between transition">
-                <span>Bedah PCB Internal</span>
+                <span>Penampang PCB internal</span>
                 <span class="text-[10px] font-mono-tech text-slate-400">2</span>
             </button>
             <button data-cam="side" class="cam-preset-btn w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center justify-between transition">
@@ -657,37 +562,37 @@
         </div>
     </div>
 
-    <!-- BOTTOM CONTROL DOCK: Teardown Slider + Main Interactive Buttons -->
+    <!-- BOTTOM CONTROL DOCK: Uraian komponen Slider + Main Interactive Buttons -->
     <footer class="fixed bottom-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none flex justify-center">
         <div id="bottom-dock" class="glass-panel rounded-2xl p-3 sm:px-5 sm:py-3.5 pointer-events-auto w-full max-w-4xl flex flex-col gap-2.5 transition-colors duration-300">
             
-            <!-- Row 1: Teardown Exploded Slider & Stage Presets -->
+            <!-- Row 1: Uraian komponen Exploded Slider & Stage Presets -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                 <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
                     <span class="text-xs font-bold tracking-wide text-sky-300 flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
                         </svg>
-                        TEARDOWN
+                        PEMBONGKARAN VISUAL
                     </span>
                     <span id="explode-percent" class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded-md bg-slate-800 text-amber-400 border border-slate-700 min-w-[46px] text-center">0%</span>
                 </div>
 
                 <!-- Interactive Range Slider -->
                 <div class="flex-1 flex items-center">
-                    <input id="explode-slider" type="range" min="0" max="100" value="0" step="1" class="teardown-slider w-full" aria-label="Persentase Teardown PLC">
+                    <input id="explode-slider" type="range" min="0" max="100" value="0" step="1" class="teardown-slider w-full" aria-label="Persentase Uraian komponen PLC">
                 </div>
 
-                <!-- Quick Teardown Presets -->
+                <!-- Quick Uraian komponen Presets -->
                 <div class="hidden md:flex items-center gap-1 shrink-0">
                     <button data-explode="0" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Utuh</button>
-                    <button data-explode="35" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Cover</button>
-                    <button data-explode="70" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">PCB</button>
-                    <button data-explode="100" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Pecah</button>
+                    <button data-explode="35" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Penutup</button>
+                    <button data-explode="70" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">PCB internal</button>
+                    <button data-explode="100" class="stage-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Terurai</button>
                 </div>
             </div>
 
-            <!-- Row 2: Action Buttons (Explode Toggle, Cara Kerja, Komponen, Tour, Furnitur, Kamera) -->
+            <!-- Row 2: Kontrol model, cara kerja, komponen, tur, dan kamera -->
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 pt-1 border-t border-slate-700/50">
                 <!-- Toggle Explode / Assemble -->
                 <button id="btn-toggle-explode" class="py-2 sm:py-2.5 px-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:scale-95 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md transition">
@@ -697,7 +602,7 @@
                         <line x1="21" y1="3" x2="14" y2="10"></line>
                         <line x1="3" y1="21" x2="10" y2="14"></line>
                     </svg>
-                    <span id="label-toggle-explode" class="truncate">Pecahkan PLC</span>
+                    <span id="label-toggle-explode" class="truncate">Uraikan komponen</span>
                 </button>
 
                 <!-- Cara Kerja Button -->
@@ -719,24 +624,14 @@
                     <span class="truncate">Komponen</span>
                 </button>
 
-                <!-- Cinematic Tour Button -->
+                <!-- Tur komponen Button -->
                 <button id="btn-tour" class="py-2 sm:py-2.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 active:scale-95 text-amber-300 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
-                    <span class="truncate">Tour</span>
+                    <span class="truncate">Jelajah</span>
                 </button>
-
-                <!-- Add Furniture & Decoration Button -->
-                <button id="btn-add-menu" class="py-2 sm:py-2.5 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 active:scale-95 text-emerald-300 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <rect x="3" y="4" width="18" height="12" rx="2"></rect>
-                        <path d="M7 20h10M9 16v4M15 16v4"></path>
-                    </svg>
-                    <span class="truncate">Furnitur</span>
-                </button>
-
-                <!-- Camera Presets Button -->
+<!-- Pilihan sudut kamera -->
                 <button id="btn-cam-menu" class="py-2 sm:py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 active:scale-95 text-slate-200 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4z"></path>
@@ -751,7 +646,7 @@
     <script>
         /**
          * ============================================================================
-         * OMRON SYSMAC CP1H — 3D INTERACTIVE PLC TEARDOWN, FURNITURE & AR SCAN STUDIO
+         * OMRON SYSMAC CP1H — MODEL 3D DAN EKSPLORASI KOMPONEN
          * ============================================================================
          */
 
@@ -761,20 +656,18 @@
         let gridHelper;
         let raycaster, pointer;
 
-        // Teardown Animation State
+        // Uraian komponen Animation State
         let currentExplode = 0;
         let targetExplode = 0;
         const teardownParts = [];
 
-        // Selection, Furniture & Spawned Objects State
+        // Selection and optional scene objects state
         let hoveredPart = null;
         let selectedPart = null;
         const selectableRoots = [];
-        const spawnedObjects = [];
-        let furnitureEnvGroup = null;
         let currentEnvPreset = 'workbench';
 
-        // Camera Smooth Transition & Cinematic Tour State
+        // Camera Smooth Transition & Tur komponen State
         let cameraTween = null;
         let tourActive = false;
         let tourIndex = 0;
@@ -790,7 +683,7 @@
         let sevenSegTexture = null;
         let maxAnisotropy = 4;
 
-        // AR Camera & Optical QR/Marker Scanner State
+        // kamera & Optical QR/Marker Scanner State
         let arModeActive = false;
         let arStream = null;
         let arFacingMode = 'environment';
@@ -808,6 +701,7 @@
         let signalFlowEnabled = true;
         const signalPulses = [];
         const relayCoilMeshes = [];
+        const spawnedObjects = []; // Tidak ada dekorasi tambahan pada versi pembelajaran ini.
         const plcSimState = {
             in0: false,
             in1: false,
@@ -823,132 +717,129 @@
         // Engineering Database for Omron SYSMAC CP1H Sub-assemblies
         const COMPONENT_INFO = {
             front_chassis: {
-                category: "ENCLOSURE & HMI",
-                title: "Casing Depan & Panel Indikator Status",
-                desc: "Rangka polikarbonat tahan panas berstandar industri UL94V-0 dengan kisi ventilasi konveksi alami, lubang mounting panel, serta jendela status LED dan tampilan 7-segmen 2-digit.",
-                role: "Melindungi sirkuit logika dari debu industri dan menyediakan antarmuka diagnostik visual seketika (POWER, RUN, ERR/ALM, serta kode hex 7-segmen) bagi teknisi pemeliharaan.",
+                category: "CASING DAN PANEL",
+                title: "Casing depan dan panel indikator",
+                desc: "Rumah unit PLC melindungi rangkaian internal dan menyediakan akses ke indikator operasi, terminal, port, serta tampilan 7-segmen. Detail bahan dan tingkat proteksi perlu dirujuk ke dokumentasi unit yang digunakan.",
+                role: "Menutup bagian depan unit dan menyediakan akses ke indikator status serta antarmuka yang terlihat dari luar. Nama indikator mengikuti label pada unit.",
                 specs: {
                     "Model Unit": "OMRON SYSMAC CP1H-XA40DR-A",
                     "Indikator LED": "POWER, RUN, ERR/ALM, INH, BKUP, PRPHL",
-                    "Display": "Dual 7-Segment Red LED (Kode Error / Status)",
-                    "Proteksi": "IP20 (Pemasangan Dalam Panel)"
+                    "Display": "Tampilan 7-segmen untuk status/kode pada unit yang sesuai",
+                    "Catatan": "Periksa manual CP1H untuk rincian indikator dan proteksi"
                 }
             },
             translucent_covers: {
-                category: "TERMINAL PROTECTION",
+                category: "PELINDUNG TERMINAL",
                 title: "Penutup Terminal Polikarbonat Transparan",
-                desc: "Cover pelindung berengsel (hinged) di bagian atas (Input DC24V) dan bawah (Output Relay/Transistor) untuk mencegah sentuhan tidak disengaja pada sekrup bertegangan.",
-                role: "Menjamin keselamatan operator (Finger-Safe IP20) saat panel dibuka sekaligus memungkinkan inspeksi visual status pengkabelan dan label alamat I/O tanpa melepas penutup.",
+                desc: "Penutup terminal melindungi titik sambungan input dan output dari sentuhan tidak disengaja. Bentuk dan susunan penutup pada model 3D merupakan penyederhanaan visual.",
+                role: "Membantu mengurangi risiko kontak tidak sengaja dengan terminal. Tingkat perlindungan harus mengikuti penutup dan enclosure yang dipakai pada unit nyata.",
                 specs: {
-                    "Material": "Clear Polycarbonate (PC)",
-                    "Blok Atas": "IN DC24V (0CH - 1CH)",
-                    "Blok Bawah": "OUT (100CH - 101CH)",
-                    "Keamanan": "Finger-Safe IEC 60529"
+                    "Fungsi": "Melindungi area terminal",
+                    "Blok terminal": "Input dan output",
+                    "Catatan": "Bentuk penutup pada model merupakan penyederhanaan visual"
                 }
             },
             terminal_blocks: {
-                category: "FIELD WIRING I/O",
-                title: "Blok Terminal Sekrup M3 (Input & Output)",
-                desc: "Konektor terminal bersekat dengan sekrup baja berlapis nikel M3 dan busbar tembaga konduktivitas tinggi untuk terminasi kabel sensor 24VDC dan aktuator beban.",
-                role: "Gerbang fisik keluar-masuknya sinyal listrik: baris atas menerima sinyal 24VDC dari sensor/sakelar lapangan ke optocoupler, sedangkan baris bawah menyalurkan daya kontak relay ke kontaktor, solenoid valve, dan lampu indikator.",
+                category: "TERMINAL INPUT / OUTPUT",
+                title: "Blok Terminal I/O",
+                desc: "Blok terminal yang dapat dilepas digunakan untuk menghubungkan catu dan sinyal input/output. Susunan terminal harus mengikuti diagram pengawatan CP1H-XA40DR-A.",
+                role: "Terminal input menerima sinyal dari perangkat lapangan. Terminal output relay mengendalikan beban melalui rangkaian yang sesuai, misalnya relay perantara atau kontaktor bila diperlukan.",
                 specs: {
-                    "Ukuran Sekrup": "M3 Phillips / Slotted",
-                    "Torsi Pengencangan": "0.5 N·m",
-                    "Kapasitas Kabel": "AWG 22 – 14 (0.3 – 2.0 mm²)",
-                    "Jumlah Titik": "24 Input + 16 Output Digital"
+                    "Input digital": "24 titik",
+                    "Output digital": "16 titik, tipe relay untuk model DR",
+                    "Susunan terminal": "Ikuti diagram pengawatan CP1H-XA40DR-A",
+                    "Catatan": "Torsi dan ukuran kabel harus mengikuti manual unit"
                 }
             },
             analog_terminal: {
-                category: "BUILT-IN ANALOG I/O",
-                title: "Terminal Push-In Analog (4-In / 2-Out)",
-                desc: "Blok terminal pegas hijau-oranye tanpa sekrup (tool-less spring clamp) khusus pada seri CP1H-XA untuk sinyal analog presisi tinggi 0-10V atau 4-20mA.",
-                role: "Menghubungkan sensor variabel kontinu (suhu, tekanan, level tangki) menuju konverter ADC 12-bit dan mengirimkan sinyal kendali analog DAC ke inverter VFD atau proportional valve.",
+                category: "I/O ANALOG",
+                title: "Terminal I/O Analog Bawaan (Khusus Varian XA)",
+                desc: "Terminal I/O analog bawaan pada varian CP1H-XA. Unit XA menyediakan empat masukan analog dan dua keluaran analog; rentang sinyal serta resolusinya mengikuti konfigurasi dan spesifikasi pabrikan.",
+                role: "Menghubungkan perangkat analog seperti sensor tekanan atau level ke masukan PLC, serta menyediakan keluaran analog untuk perangkat kendali yang sesuai.",
                 specs: {
-                    "Input Analog": "4 Channel (Resolusi 1/12.000)",
-                    "Output Analog": "2 Channel (0-10V / 4-20mA)",
-                    "Waktu Konversi": "1 ms / titik",
-                    "Tipe Klem": "Push-In Spring Cage"
+                    "Masukan analog": "4 channel",
+                    "Keluaran analog": "2 channel",
+                    "Varian": "Khusus CPU Unit tipe XA",
+                    "Rentang sinyal": "Periksa spesifikasi dan konfigurasi unit"
                 }
             },
             option_rs232: {
-                category: "COMMUNICATION SLOT 1",
+                category: "KOMUNIKASI SERIAL",
                 title: "Option Board RS-232C (CP1W-CIF01)",
-                desc: "Modul komunikasi serial D-Sub 9-pin (DB9) yang dapat dilepas-pasang untuk koneksi HMI layar sentuh, barcode scanner, atau protokol Host Link / No-Protocol.",
-                role: "Menjembatani pertukaran data register DM/CIO secara point-to-point antara CPU CP1H dengan layar sentuh HMI Omron NB/NS atau perangkat serial industri.",
+                desc: "Papan opsi komunikasi RS-232C CP1W-CIF01. Papan ini dipasang pada slot opsi yang sesuai; keberadaannya bergantung konfigurasi unit.",
+                role: "Menyediakan antarmuka serial RS-232C untuk komunikasi point-to-point dengan perangkat yang mendukung protokol dan pengaturan yang sesuai.",
                 specs: {
                     "Tipe Port": "D-Sub 9-Pin Female (RS-232C)",
-                    "Baud Rate": "Hingga 115.200 bps",
-                    "Jarak Maksimum": "15 Meter",
-                    "Protokol": "Host Link, NT Link, Modbus-RTU"
+                    "Antarmuka": "RS-232C",
+                    "Penggunaan": "Komunikasi point-to-point",
+                    "Protokol": "Host Link / NT Link / No-Protocol sesuai konfigurasi"
                 }
             },
             option_rs485: {
-                category: "COMMUNICATION SLOT 2",
+                category: "KOMUNIKASI SERIAL",
                 title: "Option Board RS-422A/485 (CP1W-CIF11)",
-                desc: "Modul komunikasi serial terisolasi dengan terminal hijau 5-pin (RDA-, RDB+, SDA-, SDB+, FG) untuk jaringan multi-drop inverter VFD dan temperature controller.",
-                role: "Mengendalikan hingga 32 perangkat slave (inverter motor, power meter, suhu) melalui bus diferensial RS-485 yang tahan gangguan elektromagnetik (EMI) pabrik.",
+                desc: "Papan opsi CP1W-CIF11 menyediakan antarmuka RS-422A/485. Tipe CP1W-CIF11 tidak terisolasi; varian terisolasi harus dipilih terpisah sesuai kebutuhan.",
+                role: "Menghubungkan CP1H ke perangkat serial yang mendukung RS-422A/485. Jumlah perangkat, topologi, terminasi, dan jarak mengikuti spesifikasi antarmuka serta konfigurasi jaringan.",
                 specs: {
-                    "Tipe Port": "5-Pin Screw Terminal Block",
-                    "Topologi": "2-Wire / 4-Wire Half/Full Duplex",
-                    "Jarak Maksimum": "50 Meter (500m pada CIF12)",
-                    "Isolasi": "Optocoupler & DC-DC Isolated"
+                    "Antarmuka": "RS-422A / RS-485",
+                    "Tipe papan": "CP1W-CIF11",
+                    "Isolasi": "Tidak terisolasi",
+                    "Catatan": "CP1W-CIF12-V1 merupakan varian terisolasi"
                 }
             },
             battery_unit: {
-                category: "MEMORY RETENTION",
+                category: "CADANGAN MEMORI",
                 title: "Baterai Lithium Backup & Port Peripheral",
-                desc: "Baterai lithium 3.6V (CJ1W-BAT01) menjaga isi memori DM (Data Memory), counter retentif, dan Real-Time Clock (RTC) saat daya utama padam. Di bawahnya terdapat port USB-B pemrograman CX-Programmer.",
-                role: "Memastikan data resep produksi, counter hitungan, dan jam internal tidak hilang saat mesin dimatikan, sementara port USB menjadi jalur upload/download program Ladder Logic.",
+                desc: "Baterai cadangan pada unit mempertahankan data tertentu dan jam internal ketika catu utama terputus. Model 3D menggambarkan area baterai dan port peripheral; tipe baterai harus dicocokkan dengan manual unit.",
+                role: "Mendukung retensi data sesuai konfigurasi memori, sedangkan port USB peripheral digunakan untuk koneksi pemrograman dengan perangkat yang kompatibel.",
                 specs: {
-                    "Tipe Baterai": "Lithium 3.6V (CJ1W-BAT01)",
-                    "Usia Pakai": "± 5 Tahun pada suhu 25°C",
-                    "Port Pemrograman": "USB 2.0 Type-B (Peripheral)",
-                    "Software": "OMRON CX-Programmer / CX-One"
+                    "Tipe baterai": "Periksa tipe yang ditetapkan pada manual unit",
+                    "Port peripheral": "USB untuk koneksi pemrograman",
+                    "Perangkat lunak": "CX-Programmer / CX-One yang kompatibel"
                 }
             },
             cpu_pcb: {
-                category: "MAIN LOGIC & CPU BOARD",
-                title: "PCB Utama: Prosesor RISC 32-Bit & Optocoupler",
-                desc: "Papan sirkuit multi-layer FR-4 berisi prosesor utama kecepatan tinggi, ASIC I/O khusus, kristal osilator 20MHz, memori Flash/SRAM, dan deretan optocoupler isolasi optik.",
-                role: "Otak utama PLC: Optocoupler mengubah sinyal 24VDC menjadi pulsa cahaya terisolasi ke logika 3.3V, lalu CPU RISC mengeksekusi siklus scan Ladder Logic (0.10 µs/instruksi) dan mengirim perintah output ke I/O ASIC.",
+                category: "PAPAN UTAMA DAN CPU",
+                title: "PCB utama dan pemrosesan",
+                desc: "Bagian ini mewakili papan elektronik utama tempat rangkaian pemrosesan dan antarmuka I/O berada. Susunan IC dan jalur papan sirkuit pada visualisasi merupakan ilustrasi edukatif, bukan rekonstruksi layout komponen pabrikan.",
+                role: "CPU menjalankan program pengguna secara siklus dan memperbarui status I/O. Detail arsitektur internal tidak ditampilkan sebagai spesifikasi pasti karena tidak seluruhnya dijelaskan pada dokumentasi publik unit.",
                 specs: {
-                    "Kecepatan Eksekusi": "0.10 µs per instruksi dasar",
-                    "Kapasitas Program": "20K Steps (Flash Memory)",
-                    "Data Memory (DM)": "32K Words",
-                    "Isolasi Input": "16x High-Speed Photocoupler"
+                    "Kapasitas program": "20K steps",
+                    "Metode kontrol": "Stored-program",
+                    "Metode I/O": "Cyclic scan dengan immediate refresh",
+                    "Waktu instruksi dasar": "Minimum 0,10 µs menurut spesifikasi CP1H"
                 }
             },
             power_relay_pcb: {
-                category: "POWER SUPPLY & OUTPUT RELAYS",
-                title: "PCB Catu Daya Switching & Bank Relay Output",
-                desc: "Mengonversi tegangan suplai 24VDC / 100-240VAC menjadi rel logika internal terisolasi, dilengkapi bank relay elektromekanis Omron G6B/G5NB untuk memutus-sambung beban lapangan.",
-                role: "Menyuplai daya teregulasi bebas riak (ripple-free) ke CPU melalui trafo ferit & kapasitor filter, sekaligus menggerakkan kumparan relay output untuk menyalakan beban daya tinggi.",
+                category: "CATU DAYA DAN OUTPUT",
+                title: "Bagian catu daya dan keluaran relay",
+                desc: "Visualisasi ini menggambarkan area catu daya dan rangkaian keluaran pada unit CP1H-XA40DR-A. Tata letak komponen internal disederhanakan dan bukan peta PCB atau daftar nomor komponen yang pasti.",
+                role: "Catu daya internal menyediakan tegangan kerja bagi rangkaian PLC. Pada tipe DR, keluaran digital menggunakan kontak relay untuk mengendalikan beban sesuai batas spesifikasi pabrikan.",
                 specs: {
-                    "Relay Output": "Omron Miniature Power Relay Bank",
-                    "Kapasitas Kontak": "2A @ 250VAC / 24VDC (Resistif)",
-                    "Proteksi": "Sekring Kaca, Varistor & Kapasitor Filter",
-                    "Efisiensi PSU": "> 85% Switching Regulator"
+                    "Tipe suplai unit": "AC untuk model dengan akhiran -A",
+                    "Jenis output": "Relay",
+                    "Jumlah output digital": "16 titik",
+                    "Catatan": "Periksa rating kontak pada manual unit"
                 }
             },
             rear_chassis: {
-                category: "MECHANICAL MOUNTING",
-                title: "Rangka Belakang & Pengunci DIN-Rail 35mm",
-                desc: "Casing belakang ABS berstruktur rusuk penguat dengan alur standar IEC 60715 untuk pemasangan cepat pada rel DIN 35mm serta klip pengunci pegas di bagian bawah.",
-                role: "Menopang seluruh bobot PCB internal, membuang panas secara konveksi vertikal, dan mengunci unit PLC secara kokoh pada rel DIN TS35 di dalam panel kontrol listrik.",
+                category: "RANGKA DAN PEMASANGAN",
+                title: "Rangka belakang dan dudukan",
+                desc: "Bagian belakang unit menyediakan struktur mekanis dan dudukan pemasangan. Detail konstruksi pada model merupakan ilustrasi, bukan gambar teknik pabrikan.",
+                role: "Menopang unit dan membantu pemasangan pada panel atau rel DIN sesuai ketentuan pabrikan.",
                 specs: {
-                    "Standar Rel": "DIN Rail 35mm (TS35)",
-                    "Dimensi (P×L×T)": "150 mm × 90 mm × 85 mm",
-                    "Berat Unit": "± 740 gram",
-                    "Suhu Operasi": "0°C hingga 55°C"
+                    "Pemasangan": "Panel atau rel DIN sesuai aksesori",
+                    "Dimensi acuan": "Sekitar 150 × 110 × 85 mm untuk unit tertentu",
+                    "Catatan": "Dimensi dan berat bergantung varian unit"
                 }
             }
         };
 
-        // Cinematic Tour Keyframes
+        // Tur komponen Keyframes
         const TOUR_WAYPOINTS = [
             {
-                title: "1. Arsitektur Eksternal SYSMAC CP1H",
-                desc: "PLC kompak performa tinggi dari Omron dengan desain hemat ruang, blok terminal berpelindung, serta dual slot komunikasi serial.",
+                title: "1. Bagian luar unit CP1H",
+                desc: "Amati casing, terminal I/O, indikator, dan antarmuka yang tersedia pada unit.",
                 explode: 0.0,
                 camPos: new THREE.Vector3(-5.8, 3.6, 7.6),
                 camTarget: new THREE.Vector3(0.0, -0.1, 0.0),
@@ -956,7 +847,7 @@
             },
             {
                 title: "2. Antarmuka HMI & Port Komunikasi",
-                desc: "Dilengkapi layar status LED 7-segmen, 6 indikator diagnostik, port RS-232C (DB9), serta terminal RS-422/485.",
+                desc: "Mengamati indikator unit dan papan opsi komunikasi yang dapat dipasang sesuai konfigurasi.",
                 explode: 0.22,
                 camPos: new THREE.Vector3(0.3, 0.6, 5.6),
                 camTarget: new THREE.Vector3(0.2, -0.1, 1.4),
@@ -964,23 +855,23 @@
             },
             {
                 title: "3. Pembukaan Casing & Modul Ekspansi",
-                desc: "Penutup polikarbonat terbuka dan option board terlepas, memperlihatkan baterai lithium 3.6V serta terminal push-in analog.",
+                desc: "Model memperlihatkan lapisan casing, papan opsi, area baterai, dan terminal analog. Detail internal merupakan ilustrasi edukatif.",
                 explode: 0.58,
                 camPos: new THREE.Vector3(-4.8, 2.8, 6.8),
                 camTarget: new THREE.Vector3(-0.3, -0.2, 0.5),
                 duration: 4.5
             },
             {
-                title: "4. Bedah PCB Utama: CPU RISC & Optocoupler",
-                desc: "Di jantung CP1H terdapat prosesor RISC 32-bit, IC ASIC I/O, dan jajaran optocoupler yang mengisolasi sinyal 24VDC dari sirkuit logika.",
+                title: "4. Uraian PCB utama: CPU PLC & rangkaian antarmuka I/O",
+                desc: "Bagian ini memperlihatkan representasi papan utama dan area pemrosesan. Tata letak komponen pada model tidak dimaksudkan sebagai rekonstruksi papan sirkuit asli.",
                 explode: 0.95,
                 camPos: new THREE.Vector3(3.6, 2.2, 4.8),
                 camTarget: new THREE.Vector3(0.0, 0.1, 0.1),
                 duration: 5.0
             },
             {
-                title: "5. PCB Catu Daya & Relay Output Omron",
-                desc: "Lapisan belakang menampung regulator daya switching, kapasitor filter, dan deretan relay elektromekanis Omron berdaya tahan tinggi.",
+                title: "5. Representasi catu daya dan output relay",
+                desc: "Lapisan belakang digambarkan sebagai representasi area catu daya dan keluaran relay pada varian DR. Komponen dan tata letak papan sirkuit bukan rekonstruksi pabrikan.",
                 explode: 1.0,
                 camPos: new THREE.Vector3(5.6, 2.4, -2.5),
                 camTarget: new THREE.Vector3(0.0, -0.1, -1.2),
@@ -988,7 +879,7 @@
             },
             {
                 title: "6. Perakitan Kembali (Re-Assembly)",
-                desc: "Seluruh subsistem kembali menyatu presisi ke rangka belakang DIN-Rail 35mm, siap beroperasi di panel otomasi industri.",
+                desc: "Seluruh bagian visual kembali ke posisi semula. Model internal tetap merupakan ilustrasi edukatif, bukan gambar teknik untuk perakitan unit.",
                 explode: 0.0,
                 camPos: new THREE.Vector3(-5.8, 3.6, 7.6),
                 camTarget: new THREE.Vector3(0.0, -0.1, 0.0),
@@ -998,7 +889,7 @@
 
         /**
          * ============================================================================
-         * ISO-18004 QR CODE MATRIX GENERATOR & AR SCAN TARGET CARD RENDERER
+         * ISO-18004 QR CODE MATRIX GENERATOR & AR PINDAI TARGET CARD RENDERER
          * ============================================================================
          */
         function generateQRMatrixV2(text) {
@@ -1182,7 +1073,7 @@
 
             ctx.fillStyle = '#38bdf8';
             ctx.font = 'bold 24px "JetBrains Mono", monospace';
-            ctx.fillText('3D INTERACTIVE PLC & AR TEARDOWN TARGET', 88, 138);
+            ctx.fillText('MODEL 3D PLC • KARTU PEMINDAIAN QR', 88, 138);
 
             // Omron Badge Top-Right
             ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
@@ -1192,7 +1083,7 @@
             ctx.strokeRect(W - 290, 62, 230, 56);
             ctx.fillStyle = '#e0f2fe';
             ctx.font = 'bold 26px "JetBrains Mono", monospace';
-            ctx.fillText('AR MARKER v2', W - 266, 99);
+            ctx.fillText('QR MODUL', W - 266, 99);
 
             // Left Side: Stylized Omron CP1H Hardware Blueprint Illustration
             const px = 72, py = 195, pw = 510, ph = 310;
@@ -1239,20 +1130,20 @@
             // Instructions Footer on Left
             ctx.fillStyle = '#38bdf8';
             ctx.font = 'bold 24px Inter, sans-serif';
-            ctx.fillText('CARA SCAN KARTU INI:', 72, 558);
+            ctx.fillText('CARA MEMBUKA MODEL:', 72, 558);
 
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '20px Inter, sans-serif';
-            ctx.fillText('1. Buka tombol "Scan AR" di aplikasi 3D PLC.', 72, 598);
-            ctx.fillText('2. Arahkan kamera HP ke QR Code di sebelah kanan.', 72, 634);
-            ctx.fillText('3. PLC 3D akan muncul & siap dibedah (Teardown)!', 72, 670);
+            ctx.fillText('1. Buka tombol "Kamera dan QR" di modul PLC.', 72, 598);
+            ctx.fillText('2. Arahkan kamera HP ke kode QR di kartu.', 72, 634);
+            ctx.fillText('3. Model 3D tampil di atas pratinjau kamera.', 72, 670);
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = 'bold 17px "JetBrains Mono", monospace';
-            ctx.fillText('PAYLOAD: OMRON-CP1H-AR-3D • DIN TS35 COMPATIBLE', 72, 725);
+            ctx.fillText('KODE: OMRON-CP1H-3D', 72, 725);
 
             // Right Side: Crisp High-Contrast QR Code Box
-            const qrMatrix = generateQRMatrixV2('OMRON-CP1H-AR-3D');
+            const qrMatrix = generateQRMatrixV2('OMRON-CP1H-3D');
             const qrSize = qrMatrix.length;
             const qrBoxSize = 460;
             const qx = W - qrBoxSize - 78;
@@ -1295,7 +1186,7 @@
             ctx.fillStyle = '#22d3ee';
             ctx.font = 'bold 26px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText('SCAN UNTUK MEMUNCULKAN 3D PLC', qx + qrBoxSize / 2, qy + qrBoxSize + 56);
+            ctx.fillText('PINDAI UNTUK MENAMPILKAN MODEL PLC', qx + qrBoxSize / 2, qy + qrBoxSize + 56);
             ctx.textAlign = 'left';
         }
 
@@ -1303,7 +1194,7 @@
             renderARScanTargetCard();
             const canvas = document.getElementById('scan-card-canvas');
             const link = document.createElement('a');
-            link.download = 'OMRON-CP1H-AR-SCAN-CARD.png';
+            link.download = 'OMRON-CP1H-QR-CARD.png';
             link.href = canvas.toDataURL('image/png');
             document.body.appendChild(link);
             link.click();
@@ -1430,7 +1321,7 @@
             return tex;
         }
 
-        function createCoverMarkingTexture(labelMain, chLeft, chRight) {
+        function createPenutupMarkingTexture(labelMain, chLeft, chRight) {
             const canvas = document.createElement('canvas');
             canvas.width = 1024;
             canvas.height = 256;
@@ -1451,7 +1342,7 @@
             return tex;
         }
 
-        function createPCBTexture(isMainCPU) {
+        function createPapanSirkuitTexture(isMainCPU) {
             const canvas = document.createElement('canvas');
             canvas.width = 1024;
             canvas.height = 512;
@@ -1493,112 +1384,19 @@
             ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
             ctx.font = 'bold 20px "JetBrains Mono", monospace';
             if (isMainCPU) {
-                ctx.fillText('OMRON CP1H-CPU-MAIN REV.D', 36, 44);
-                ctx.fillText('IC1: R5F61668 32-BIT RISC', 360, 135);
-                ctx.fillText('IC2: OMRON I/O ASIC', 670, 155);
-                ctx.fillText('ISO1..ISO16 OPTO-ISOLATION BANK', 140, 468);
+                ctx.fillText('CP1H MAIN BOARD • ILUSTRASI', 36, 44);
+                ctx.fillText('CPU / LOGIC PROCESSING', 360, 135);
+                ctx.fillText('I/O INTERFACE (ILLUSTRATIVE)', 670, 155);
+                ctx.fillText('INPUT / OUTPUT INTERFACE', 140, 468);
             } else {
-                ctx.fillText('OMRON CP1H-PWR-RELAY REV.C', 36, 44);
-                ctx.fillText('PRIMARY 24VDC ISOLATED PSU', 70, 468);
-                ctx.fillText('RL1  RL2  RL3  RL4  RL5  RL6  RL7  RL8', 460, 468);
+                ctx.fillText('POWER / RELAY SECTION • ILUSTRASI', 36, 44);
+                ctx.fillText('AC INPUT / INTERNAL POWER SUPPLY', 70, 468);
+                ctx.fillText('OUTPUT RELAY STAGE (ILUSTRASI)', 460, 468);
             }
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.encoding = THREE.sRGBEncoding;
             tex.anisotropy = maxAnisotropy;
-            return tex;
-        }
-
-        function createWoodDeskTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#8c5a32';
-            ctx.fillRect(0, 0, 512, 512);
-
-            for (let y = 0; y < 512; y += 4) {
-                const tone = Math.sin(y * 0.08) * 14 + ((y * 17) % 12) - 6;
-                ctx.fillStyle = `rgb(${140 + tone}, ${90 + Math.round(tone * 0.7)}, ${50 + Math.round(tone * 0.4)})`;
-                ctx.fillRect(0, y, 512, 4);
-            }
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.encoding = THREE.sRGBEncoding;
-            return tex;
-        }
-
-        function createESDMatTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 1024;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#1b5e5a';
-            ctx.fillRect(0, 0, 1024, 512);
-
-            ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(18, 18, 988, 476);
-
-            ctx.fillStyle = 'rgba(248, 250, 252, 0.65)';
-            ctx.font = 'bold 16px "JetBrains Mono", monospace';
-            for (let x = 60; x <= 960; x += 45) {
-                ctx.fillRect(x, 455, 2, 24);
-                ctx.fillText(`${Math.round((x - 60) / 15)}cm`, x - 14, 446);
-            }
-            ctx.fillText('ESD ANTI-STATIC WORK SURFACE • 10^6 - 10^9 OHM', 42, 48);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.encoding = THREE.sRGBEncoding;
-            return tex;
-        }
-
-        function createLaptopScreenTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 320;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, 0, 512, 320);
-
-            ctx.fillStyle = '#0284c7';
-            ctx.fillRect(0, 0, 512, 28);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 14px Inter, sans-serif';
-            ctx.fillText('OMRON CX-Programmer — CP1H-XA40DR-A [ONLINE]', 12, 19);
-
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2.5;
-            for (let r = 0; r < 4; r++) {
-                const y = 68 + r * 56;
-                ctx.beginPath();
-                ctx.moveTo(28, y);
-                ctx.lineTo(484, y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(110, y - 14, 48, 28);
-                ctx.fillRect(250, y - 14, 48, 28);
-                ctx.strokeStyle = '#22c55e';
-                ctx.strokeRect(110, y - 14, 48, 28);
-                ctx.strokeRect(250, y - 14, 48, 28);
-
-                ctx.fillStyle = '#e2e8f0';
-                ctx.font = '11px "JetBrains Mono", monospace';
-                ctx.fillText(`0.0${r}`, 118, y + 4);
-                ctx.fillText(`W0.${r}`, 258, y + 4);
-
-                ctx.beginPath();
-                ctx.arc(430, y, 13, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.fillText(`100.0${r}`, 398, y - 18);
-                ctx.strokeStyle = '#38bdf8';
-            }
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.encoding = THREE.sRGBEncoding;
             return tex;
         }
 
@@ -1672,7 +1470,7 @@
 
         /**
          * ============================================================================
-         * 3D OMRON SYSMAC CP1H GEOMETRY & ZERO-GAP INTERNAL TEARDOWN BUILDER
+         * 3D OMRON SYSMAC CP1H GEOMETRY & ZERO-GAP INTERNAL PEMBONGKARAN VISUAL BUILDER
          * ============================================================================
          */
         function buildOmronCP1H() {
@@ -1807,7 +1605,7 @@
             const pwrPcbGroup = new THREE.Group();
             pwrPcbGroup.position.set(0, 0, -0.68);
 
-            const pwrTex = createPCBTexture(false);
+            const pwrTex = createPapanSirkuitTexture(false);
             const pwrBoard = new THREE.Mesh(
                 new THREE.BoxGeometry(W - 0.44, H - 0.42, 0.09),
                 new THREE.MeshStandardMaterial({ map: pwrTex, roughness: 0.35, metalness: 0.15 })
@@ -1895,7 +1693,7 @@
             const cpuPcbGroup = new THREE.Group();
             cpuPcbGroup.position.set(0, 0.05, 0.18);
 
-            const cpuTex = createPCBTexture(true);
+            const cpuTex = createPapanSirkuitTexture(true);
             const cpuBoard = new THREE.Mesh(
                 new THREE.BoxGeometry(W - 0.48, H - 0.48, 0.08),
                 new THREE.MeshStandardMaterial({ map: cpuTex, roughness: 0.32, metalness: 0.18 })
@@ -2008,14 +1806,14 @@
             wireRed.position.set(0.22, -0.35, -0.15);
 
             const leftBrandTex = createLeftBrandTexture();
-            const leftCoverMesh = new THREE.Mesh(
+            const leftPenutupMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(1.06, H - 0.06, 0.18),
                 new THREE.MeshStandardMaterial({ map: leftBrandTex, roughness: 0.52, metalness: 0.08 })
             );
-            leftCoverMesh.position.set(-0.08, -0.65, 0.72);
-            leftCoverMesh.castShadow = true;
+            leftPenutupMesh.position.set(-0.08, -0.65, 0.72);
+            leftPenutupMesh.castShadow = true;
 
-            batteryGroup.add(batCylinder, batCap, wireRed, leftCoverMesh);
+            batteryGroup.add(batCylinder, batCap, wireRed, leftPenutupMesh);
             registerPart(batteryGroup, 'battery_unit', new THREE.Vector3(-1.55, 0.1, 1.35), new THREE.Vector3(0, -0.25, 0));
 
             // 5. ANALOG GREEN/ORANGE PUSH-IN TERMINAL BLOCK
@@ -2185,9 +1983,9 @@
             hmiWindow.position.set(-1.78, 0, 0.08);
             frontFrameGroup.add(hmiWindow);
 
-            const expCover = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.46, 0.14), charcoalMat);
-            expCover.position.set(2.12, 0, 0);
-            frontFrameGroup.add(expCover);
+            const expPenutup = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.46, 0.14), charcoalMat);
+            expPenutup.position.set(2.12, 0, 0);
+            frontFrameGroup.add(expPenutup);
 
             const centerLabelsTex = createCenterBayLabelsTexture();
             const labelDecal = new THREE.Mesh(
@@ -2206,7 +2004,7 @@
 
             // 10. TRANSLUCENT POLYCARBONATE TERMINAL COVERS (Hinged)
             const coversGroup = new THREE.Group();
-            const clearCoverMat = new THREE.MeshPhysicalMaterial({
+            const clearPenutupMat = new THREE.MeshPhysicalMaterial({
                 color: 0xe2e8f0,
                 transparent: true,
                 opacity: 0.42,
@@ -2217,13 +2015,13 @@
                 side: THREE.DoubleSide
             });
 
-            const topCoverPivot = new THREE.Group();
-            topCoverPivot.position.set(0.55, 1.72, 1.32);
-            const topCoverMesh = new THREE.Mesh(new THREE.BoxGeometry(4.82, 0.68, 0.12), clearCoverMat);
-            topCoverMesh.position.set(0, -0.32, 0.18);
-            topCoverMesh.rotation.x = -0.14;
+            const topPenutupPivot = new THREE.Group();
+            topPenutupPivot.position.set(0.55, 1.72, 1.32);
+            const topPenutupMesh = new THREE.Mesh(new THREE.BoxGeometry(4.82, 0.68, 0.12), clearPenutupMat);
+            topPenutupMesh.position.set(0, -0.32, 0.18);
+            topPenutupMesh.rotation.x = -0.14;
 
-            const topLabelTex = createCoverMarkingTexture('IN   DC24V', '0CH', '1CH');
+            const topLabelTex = createPenutupMarkingTexture('IN   DC24V', '0CH', '1CH');
             const topLabelPlane = new THREE.Mesh(
                 new THREE.PlaneGeometry(4.78, 0.65),
                 new THREE.MeshBasicMaterial({ map: topLabelTex, transparent: true, depthWrite: false })
@@ -2231,16 +2029,16 @@
             topLabelPlane.position.set(0, -0.32, 0.245);
             topLabelPlane.rotation.x = -0.14;
 
-            topCoverPivot.add(topCoverMesh, topLabelPlane);
-            coversGroup.add(topCoverPivot);
+            topPenutupPivot.add(topPenutupMesh, topLabelPlane);
+            coversGroup.add(topPenutupPivot);
 
-            const botCoverPivot = new THREE.Group();
-            botCoverPivot.position.set(0.55, -1.72, 1.32);
-            const botCoverMesh = new THREE.Mesh(new THREE.BoxGeometry(4.82, 0.68, 0.12), clearCoverMat);
-            botCoverMesh.position.set(0, 0.32, 0.18);
-            botCoverMesh.rotation.x = 0.14;
+            const botPenutupPivot = new THREE.Group();
+            botPenutupPivot.position.set(0.55, -1.72, 1.32);
+            const botPenutupMesh = new THREE.Mesh(new THREE.BoxGeometry(4.82, 0.68, 0.12), clearPenutupMat);
+            botPenutupMesh.position.set(0, 0.32, 0.18);
+            botPenutupMesh.rotation.x = 0.14;
 
-            const botLabelTex = createCoverMarkingTexture('OUT', '100CH', '101CH');
+            const botLabelTex = createPenutupMarkingTexture('OUT', '100CH', '101CH');
             const botLabelPlane = new THREE.Mesh(
                 new THREE.PlaneGeometry(4.78, 0.65),
                 new THREE.MeshBasicMaterial({ map: botLabelTex, transparent: true, depthWrite: false })
@@ -2248,11 +2046,11 @@
             botLabelPlane.position.set(0, 0.32, 0.245);
             botLabelPlane.rotation.x = 0.14;
 
-            botCoverPivot.add(botCoverMesh, botLabelPlane);
-            coversGroup.add(botCoverPivot);
+            botPenutupPivot.add(botPenutupMesh, botLabelPlane);
+            coversGroup.add(botPenutupPivot);
 
-            coversGroup.userData.topPivot = topCoverPivot;
-            coversGroup.userData.botPivot = botCoverPivot;
+            coversGroup.userData.topPivot = topPenutupPivot;
+            coversGroup.userData.botPivot = botPenutupPivot;
 
             registerPart(coversGroup, 'translucent_covers', new THREE.Vector3(0, 0, 2.55));
         }
@@ -2262,455 +2060,7 @@
          * REALISTIC FURNITURE ENVIRONMENTS & DECORATION SPAWNER
          * ============================================================================
          */
-        function setFurnitureEnvironment(preset, silent = false) {
-            currentEnvPreset = preset;
 
-            if (furnitureEnvGroup) {
-                scene.remove(furnitureEnvGroup);
-                furnitureEnvGroup = null;
-            }
-
-            document.querySelectorAll('.env-preset-btn').forEach(btn => {
-                if (btn.dataset.env === preset) {
-                    btn.className = 'env-preset-btn flex flex-col items-center text-center p-2 rounded-xl bg-emerald-600/30 border border-emerald-400 transition active:scale-95';
-                } else {
-                    btn.className = 'env-preset-btn flex flex-col items-center text-center p-2 rounded-xl bg-slate-800/80 hover:bg-emerald-600/20 border border-slate-700 transition active:scale-95';
-                }
-            });
-
-            if (preset === 'studio') {
-                gridHelper.visible = !arModeActive;
-                if (!silent) showToast('Lingkungan: Studio Grid Minimalis', 'info');
-                return;
-            }
-
-            gridHelper.visible = false;
-            furnitureEnvGroup = new THREE.Group();
-
-            const steelLegMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.65 });
-            const steelSilverMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.85 });
-
-            if (preset === 'workbench') {
-                const woodTex = createWoodDeskTexture();
-                const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55, metalness: 0.05 });
-
-                const tableTop = new THREE.Mesh(new THREE.BoxGeometry(22.0, 0.55, 11.0), woodMat);
-                tableTop.position.set(0, -2.45, -0.5);
-                tableTop.receiveShadow = true;
-                furnitureEnvGroup.add(tableTop);
-
-                const esdTex = createESDMatTexture();
-                const esdMat = new THREE.MeshStandardMaterial({ map: esdTex, roughness: 0.6, metalness: 0.05 });
-                const esdPad = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.05, 7.2), esdMat);
-                esdPad.position.set(-0.2, -2.15, 0.1);
-                esdPad.receiveShadow = true;
-                furnitureEnvGroup.add(esdPad);
-
-                const snapBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16), steelSilverMat);
-                snapBtn.position.set(-7.3, -2.11, 2.9);
-                const gndWire = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8),
-                    new THREE.MeshStandardMaterial({ color: 0xeab308 })
-                );
-                gndWire.rotation.z = Math.PI / 3;
-                gndWire.position.set(-8.2, -2.15, 3.3);
-                furnitureEnvGroup.add(snapBtn, gndWire);
-
-                [[-9.8, -5.2], [9.8, -5.2], [-9.8, 4.2], [9.8, 4.2]].forEach(([lx, lz]) => {
-                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 7.5, 0.45), steelLegMat);
-                    leg.position.set(lx, -6.45, lz);
-                    furnitureEnvGroup.add(leg);
-                });
-
-                const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.2, 7.6), steelLegMat);
-                cabBody.position.set(7.4, -5.3, -0.4);
-                furnitureEnvGroup.add(cabBody);
-
-                for (let d = 0; d < 3; d++) {
-                    const drawerFront = new THREE.Mesh(
-                        new THREE.BoxGeometry(3.9, 1.45, 0.14),
-                        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.3 })
-                    );
-                    drawerFront.position.set(7.4, -3.7 - d * 1.65, 3.45);
-                    const handle = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.16), steelSilverMat);
-                    handle.position.set(7.4, -3.7 - d * 1.65, 3.55);
-                    furnitureEnvGroup.add(drawerFront, handle);
-                }
-
-                const riserL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.2, 0.28), steelLegMat);
-                riserL.position.set(-9.5, 0.3, -4.8);
-                const riserR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.2, 0.28), steelLegMat);
-                riserR.position.set(9.5, 0.3, -4.8);
-                const upperShelf = new THREE.Mesh(new THREE.BoxGeometry(20.0, 0.32, 3.2), woodMat);
-                upperShelf.position.set(0, 2.9, -4.2);
-                furnitureEnvGroup.add(riserL, riserR, upperShelf);
-
-                if (!silent) showToast('Furnitur: Meja Teknisi ESD & Rak Instrumen', 'success');
-            } else if (preset === 'cabinet') {
-                const ralMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.42, metalness: 0.35 });
-                const galvMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.78 });
-
-                const backWall = new THREE.Mesh(new THREE.BoxGeometry(18.0, 12.0, 0.4), ralMat);
-                backWall.position.set(0, 0.5, -2.5);
-                backWall.receiveShadow = true;
-
-                const subPlate = new THREE.Mesh(new THREE.BoxGeometry(16.4, 10.6, 0.18), galvMat);
-                subPlate.position.set(0, 0.5, -2.2);
-                subPlate.receiveShadow = true;
-
-                const leftSide = new THREE.Mesh(new THREE.BoxGeometry(0.4, 12.0, 4.8), ralMat);
-                leftSide.position.set(-8.8, 0.5, -0.2);
-                const rightSide = new THREE.Mesh(new THREE.BoxGeometry(0.4, 12.0, 4.8), ralMat);
-                rightSide.position.set(8.8, 0.5, -0.2);
-                const botFloor = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.4, 4.8), ralMat);
-                botFloor.position.set(0, -5.3, -0.2);
-
-                const railBack = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.95, 0.08), steelSilverMat);
-                railBack.position.set(0, 0, -1.78);
-                const railTopLip = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.16, 0.24), steelSilverMat);
-                railTopLip.position.set(0, 0.5, -1.68);
-                const railBotLip = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.16, 0.24), steelSilverMat);
-                railBotLip.position.set(0, -0.5, -1.68);
-
-                furnitureEnvGroup.add(backWall, subPlate, leftSide, rightSide, botFloor, railBack, railTopLip, railBotLip);
-                if (!silent) showToast('Furnitur: Kabinet Panel Listrik RAL 7035', 'success');
-            }
-
-            furnitureEnvGroup.visible = !arModeActive;
-            scene.add(furnitureEnvGroup);
-        }
-
-        function spawnIndustrialObject(type, silent = false) {
-            const objGroup = new THREE.Group();
-            let info = {};
-
-            const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.85 });
-            const charcoalMat = new THREE.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.55, metalness: 0.1 });
-            const greenMat = new THREE.MeshStandardMaterial({ color: 0x2f8547, roughness: 0.4 });
-            const amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
-
-            if (type === 'desk_lamp') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'desk_lamp').length;
-                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.82, 0.22, 24), charcoalMat);
-                const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 12), steelMat);
-                arm1.position.set(-0.3, 1.5, -0.2);
-                arm1.rotation.z = 0.22;
-                const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.8, 12), steelMat);
-                arm2.position.set(0.35, 3.4, 0.2);
-                arm2.rotation.z = -0.65;
-                const hood = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.16, 0.42), charcoalMat);
-                hood.position.set(1.35, 4.15, 0.45);
-                hood.rotation.z = -0.25;
-                const ledStrip = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.32, 0.04, 0.30),
-                    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfef3c7, emissiveIntensity: 1.5 })
-                );
-                ledStrip.position.set(1.35, 4.06, 0.45);
-                ledStrip.rotation.z = -0.25;
-
-                objGroup.add(base, arm1, arm2, hood, ledStrip);
-                objGroup.position.set(-5.8 + count * 1.4, -2.02, -2.4);
-                info = {
-                    category: "DEKORASI MEJA KERJA",
-                    title: "Lampu Kerja LED Artikulasi Teknisi",
-                    desc: "Lampu meja LED lengan artikulasi bebas silau dengan suhu warna 5000K untuk inspeksi jalur solder PCB dan pengkabelan terminal PLC.",
-                    role: "Memberikan pencahayaan merata pada area perakitan komponen elektronika.",
-                    specs: { "Daya LED": "12W High-CRI 95+", "Suhu Warna": "5000K Daylight", "Lengan": "Aluminium Dual-Joint" }
-                };
-            } else if (type === 'laptop_hmi') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'laptop_hmi').length;
-                const baseDeck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 2.2), steelMat);
-                const keyboard = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.03, 1.25), charcoalMat);
-                keyboard.position.set(0, 0.07, -0.15);
-
-                const lidPivot = new THREE.Group();
-                lidPivot.position.set(0, 0.08, -1.05);
-                lidPivot.rotation.x = -0.32;
-                const lidShell = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.05, 0.08), steelMat);
-                lidShell.position.set(0, 1.02, 0);
-                const screenTex = createLaptopScreenTexture();
-                const screenPlane = new THREE.Mesh(
-                    new THREE.PlaneGeometry(2.96, 1.82),
-                    new THREE.MeshStandardMaterial({ map: screenTex, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.45 })
-                );
-                screenPlane.position.set(0, 1.02, 0.05);
-                lidPivot.add(lidShell, screenPlane);
-
-                objGroup.add(baseDeck, keyboard, lidPivot);
-                objGroup.position.set(5.4 + count * 1.5, -2.06, 0.8);
-                objGroup.rotation.y = -0.45;
-                info = {
-                    category: "PROGRAMMING WORKSTATION",
-                    title: "Laptop Pemrograman OMRON CX-Programmer",
-                    desc: "Workstation teknisi yang menjalankan perangkat lunak OMRON CX-One / CX-Programmer untuk pemrograman Ladder Logic dan monitoring online via port USB-B.",
-                    role: "Mengunggah program ke memori Flash CP1H dan memantau status kontak CIO secara real-time.",
-                    specs: { "Software": "OMRON CX-Programmer v9.7", "Koneksi": "USB 2.0 Type-B / RS-232C", "Mode": "ONLINE MONITOR" }
-                };
-            } else if (type === 'multimeter_tools') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'multimeter_tools').length;
-                const dmmBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 2.15), amberMat);
-                const dmmBoot = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.38, 2.22), charcoalMat);
-                dmmBoot.position.y = -0.02;
-                const lcd = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.84, 0.04, 0.56),
-                    new THREE.MeshStandardMaterial({ color: 0xa7f3d0, emissive: 0x34d399, emissiveIntensity: 0.35 })
-                );
-                lcd.position.set(0, 0.18, -0.58);
-                const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.1, 20), charcoalMat);
-                dial.position.set(0, 0.19, 0.18);
-
-                const driver1Handle = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.11, 0.09, 0.85, 14),
-                    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
-                );
-                driver1Handle.rotation.x = Math.PI / 2;
-                driver1Handle.position.set(1.15, 0.12, -0.35);
-                const driver1Shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.15, 10), steelMat);
-                driver1Shaft.rotation.x = Math.PI / 2;
-                driver1Shaft.position.set(1.15, 0.12, 0.62);
-
-                objGroup.add(dmmBoot, dmmBody, lcd, dial, driver1Handle, driver1Shaft);
-                objGroup.position.set(-4.6 - count * 1.4, -1.94, 1.85);
-                objGroup.rotation.y = 0.28;
-                info = {
-                    category: "PERALATAN DIAGNOSTIK",
-                    title: "Multimeter Digital True-RMS & Obeng VDE",
-                    desc: "Alat ukur tegangan presisi 24VDC dan kontinuitas kontak relay dilengkapi obeng berisolasi 1000V untuk pengencangan sekrup M3 blok terminal.",
-                    role: "Memverifikasi tegangan suplai 24VDC dan menguji sinyal input/output di terminal lapangan.",
-                    specs: { "Pengukuran": "24.02 V DC (True-RMS)", "Isolasi Obeng": "IEC 60900 VDE 1000V", "Torsi": "0.5 N·m" }
-                };
-            } else if (type === 'wiring_duct') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'wiring_duct').length;
-                const ductW = 11.5;
-                const ductBase = new THREE.Mesh(
-                    new THREE.BoxGeometry(ductW, 0.08, 0.72),
-                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
-                );
-                const wallF = new THREE.Mesh(
-                    new THREE.BoxGeometry(ductW, 0.55, 0.06),
-                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
-                );
-                wallF.position.set(0, 0.28, 0.33);
-                const wallB = new THREE.Mesh(
-                    new THREE.BoxGeometry(ductW, 0.55, 0.06),
-                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
-                );
-                wallB.position.set(0, 0.28, -0.33);
-
-                const wireRed = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.05, 0.05, ductW - 0.2, 10),
-                    new THREE.MeshStandardMaterial({ color: 0xef4444 })
-                );
-                wireRed.rotation.z = Math.PI / 2;
-                wireRed.position.set(0, 0.22, 0.08);
-                const wireBlue = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.05, 0.05, ductW - 0.2, 10),
-                    new THREE.MeshStandardMaterial({ color: 0x2563eb })
-                );
-                wireBlue.rotation.z = Math.PI / 2;
-                wireBlue.position.set(0, 0.22, -0.08);
-
-                objGroup.add(ductBase, wallF, wallB, wireRed, wireBlue);
-                objGroup.position.set(0, -2.08, 2.75 + count * 0.9);
-                info = {
-                    category: "PANEL CABLE MANAGEMENT",
-                    title: "Saluran Kabel PVC (Slotted Wiring Duct)",
-                    desc: "Kanal pelindung jalur pengkabelan 24VDC (Merah +24V / Biru 0V) berbahan PVC tahan api untuk merapikan instalasi kabel I/O di depan PLC.",
-                    role: "Menjaga kerapian routing kabel sensor & aktuator serta mengurangi interferensi silang.",
-                    specs: { "Dimensi": "40 mm × 60 mm", "Material": "Self-Extinguishing PVC", "Kabel": "AWG 18 NYAF 24VDC" }
-                };
-            } else if (type === 'desk_decor') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'desk_decor').length;
-                const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.68, 20), charcoalMat);
-                mug.position.set(0, 0.34, 0);
-                const coffee = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.28, 0.28, 0.04, 18),
-                    new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.2 })
-                );
-                coffee.position.set(0, 0.62, 0);
-
-                const pot = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.42, 0.32, 0.64, 18),
-                    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
-                );
-                pot.position.set(1.15, 0.32, -0.35);
-                const plant = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(0.42, 1),
-                    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 })
-                );
-                plant.position.set(1.15, 0.82, -0.35);
-
-                objGroup.add(mug, coffee, pot, plant);
-                objGroup.position.set(4.6 + count * 1.2, -2.12, -2.6);
-                info = {
-                    category: "DEKORASI STUDIO",
-                    title: "Mug Teknisi & Tanaman Meja Sukulen",
-                    desc: "Elemen dekorasi ruang kerja realistis untuk menghadirkan suasana bengkel otomasi dan laboratorium rekayasa yang nyaman.",
-                    role: "Pelengkap estetika visual ruang kerja insinyur otomasi industri.",
-                    specs: { "Item": "Ceramic Mug & Potted Succulent", "Lokasi": "Sudut Meja Kerja" }
-                };
-            } else if (type === 'din_rail') {
-                const existingRails = spawnedObjects.filter(o => o.userData.spawnType === 'din_rail').length;
-                const railLength = 16.0;
-                const backWeb = new THREE.Mesh(new THREE.BoxGeometry(railLength, 0.95, 0.06), steelMat);
-                const topFlange = new THREE.Mesh(new THREE.BoxGeometry(railLength, 0.18, 0.26), steelMat);
-                topFlange.position.set(0, 0.52, 0.10);
-                const botFlange = new THREE.Mesh(new THREE.BoxGeometry(railLength, 0.18, 0.26), steelMat);
-                botFlange.position.set(0, -0.52, 0.10);
-                objGroup.add(backWeb, topFlange, botFlange);
-
-                const slotMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-                for (let sx = -7.0; sx <= 7.0; sx += 1.0) {
-                    const hole = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.24, 0.08), slotMat);
-                    hole.position.set(sx, 0, 0);
-                    objGroup.add(hole);
-                }
-
-                objGroup.position.set(0, -existingRails * 2.2, -1.85);
-                info = {
-                    category: "PANEL HARDWARE",
-                    title: "DIN Rail TS35 Slotted Steel (35mm)",
-                    desc: "Rel dudukan standar industri IEC 60715 berbahan baja galvanis berlubang untuk pemasangan modular PLC, Power Supply, dan terminal blok.",
-                    role: "Menjadi tulang punggung mekanis tempat seluruh modul kontrol dikunci sejajar di dalam panel.",
-                    specs: { "Standar": "EN 60715 / TS35", "Lebar": "35 mm × 7.5 mm", "Material": "Zinc-Plated Steel" }
-                };
-            } else if (type === 'exp_module') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'exp_module').length;
-                const expW = 2.8, expH = 3.6, expD = 3.4;
-                const body = new THREE.Mesh(new THREE.BoxGeometry(expW, expH, expD), charcoalMat);
-                body.castShadow = true;
-                objGroup.add(body);
-
-                const topTerm = new THREE.Mesh(new THREE.BoxGeometry(expW - 0.3, 0.55, 0.4), greenMat);
-                topTerm.position.set(0, 1.35, 1.55);
-                const botTerm = new THREE.Mesh(new THREE.BoxGeometry(expW - 0.3, 0.55, 0.4), greenMat);
-                botTerm.position.set(0, -1.35, 1.55);
-                objGroup.add(topTerm, botTerm);
-
-                const ribbon = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.65, 0.45, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 })
-                );
-                ribbon.position.set(-expW / 2 - 0.15, 0.1, 0.8);
-                objGroup.add(ribbon);
-
-                objGroup.position.set(4.55 + count * 3.0, 0, 0);
-                info = {
-                    category: "EXPANSION I/O MODULE",
-                    title: `Modul Ekspansi CP1W-40EDR (#${count + 1})`,
-                    desc: "Unit ekspansi 40 titik I/O (24 Input DC24V + 16 Output Relay) yang terhubung ke bus ekspansi sisi kanan CP1H.",
-                    role: "Memperluas kapasitas titik sensor dan aktuator sistem otomasi hingga 320 I/O.",
-                    specs: { "Model": "OMRON CP1W-40EDR", "Kapasitas": "24 In / 16 Out Relay", "Konsumsi Arus": "5VDC 130mA" }
-                };
-            } else if (type === 'psu_module') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'psu_module').length;
-                const psuW = 2.1, psuH = 3.6, psuD = 3.4;
-                const body = new THREE.Mesh(new THREE.BoxGeometry(psuW, psuH, psuD), steelMat);
-                body.castShadow = true;
-                const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(psuW - 0.12, psuH - 0.12, 0.15), charcoalMat);
-                frontPanel.position.set(0, 0, 1.66);
-
-                const dcOkLed = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.18, 0.18, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.5 })
-                );
-                dcOkLed.position.set(-0.4, 0.4, 1.74);
-
-                const adjKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16), amberMat);
-                adjKnob.rotation.x = Math.PI / 2;
-                adjKnob.position.set(0.35, 0.4, 1.74);
-
-                objGroup.add(body, frontPanel, dcOkLed, adjKnob);
-                objGroup.position.set(-4.35 - count * 2.3, 0, 0);
-                info = {
-                    category: "INDUSTRIAL POWER SUPPLY",
-                    title: `Power Supply Omron S8VK-G12024 (#${count + 1})`,
-                    desc: "Catu daya switching DIN-Rail 120W 24VDC 5A yang menyuplai tegangan kerja stabil ke CPU PLC serta rangkaian sensor lapangan.",
-                    role: "Mengubah tegangan jala-jala AC 220V menjadi sumber daya DC 24V teregulasi untuk PLC dan sensor.",
-                    specs: { "Model": "OMRON S8VK-G12024", "Input": "100–240 VAC", "Output": "24 VDC / 5.0 A (120W)" }
-                };
-            } else if (type === 'sensor_kit') {
-                const count = spawnedObjects.filter(o => o.userData.spawnType === 'sensor_kit').length;
-                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.65, 20), steelMat);
-                barrel.rotation.x = Math.PI / 2;
-                const sensingTip = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.21, 0.21, 0.22, 20),
-                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
-                );
-                sensingTip.rotation.x = Math.PI / 2;
-                sensingTip.position.set(0, 0, 0.9);
-
-                [-0.2, 0.35].forEach(nz => {
-                    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 6), steelMat);
-                    nut.rotation.x = Math.PI / 2;
-                    nut.position.set(0, 0, nz);
-                    objGroup.add(nut);
-                });
-
-                const ringLed = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.23, 0.23, 0.1, 20),
-                    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.5 })
-                );
-                ringLed.rotation.x = Math.PI / 2;
-                ringLed.position.set(0, 0, -0.75);
-
-                objGroup.add(barrel, sensingTip, ringLed);
-                objGroup.position.set(-1.8 + count * 1.3, -1.85, 2.3);
-                objGroup.rotation.y = 0.25;
-                info = {
-                    category: "FIELD INPUT SENSOR",
-                    title: `Sensor Proximity Induktif E2E-X3D1 (#${count + 1})`,
-                    desc: "Sensor deteksi objek logam tanpa kontak (24VDC 2-Wire/3-Wire) yang terhubung ke terminal Input 00.00 pada Omron CP1H.",
-                    role: "Mengirimkan sinyal digital 24VDC ke input PLC ketika objek logam mendekati ujung sensor.",
-                    specs: { "Model": "OMRON E2E-X3D1-N", "Jarak Deteksi": "3 mm (Shielded)", "Tegangan": "12–24 VDC" }
-                };
-            }
-
-            objGroup.userData = {
-                selectable: true,
-                isSpawned: true,
-                spawnType: type,
-                customInfo: info
-            };
-            objGroup.visible = !arModeActive || arTargetDetected;
-
-            scene.add(objGroup);
-            spawnedObjects.push(objGroup);
-            selectableRoots.push(objGroup);
-            updateSpawnedCounter();
-
-            if (!silent) {
-                selectComponent(objGroup);
-                showToast(`Ditambahkan: ${info.title}`, 'success');
-            }
-        }
-
-        function clearAllSpawnedObjects() {
-            if (spawnedObjects.length === 0) {
-                showToast('Tidak ada dekorasi / objek tambahan untuk dihapus.', 'info');
-                return;
-            }
-            spawnedObjects.forEach(obj => {
-                scene.remove(obj);
-                const idx = selectableRoots.indexOf(obj);
-                if (idx !== -1) selectableRoots.splice(idx, 1);
-                if (selectedPart === obj) closeInspector();
-            });
-            spawnedObjects.length = 0;
-            updateSpawnedCounter();
-            showToast('Semua dekorasi & objek tambahan telah dibersihkan.', 'info');
-        }
-
-        function updateSpawnedCounter() {
-            const el = document.getElementById('spawned-count');
-            if (el) el.textContent = spawnedObjects.length;
-        }
-
-        /**
-         * ============================================================================
-         * 3D SIGNAL FLOW VISUALIZATION & INTERACTIVE LADDER SCAN SIMULATOR
-         * ============================================================================
-         */
         function buildSignalFlowSystem() {
             signalFlowGroup = new THREE.Group();
             signalFlowGroup.visible = false;
@@ -2852,6 +2202,8 @@
             drawSevenSegDigits(plcSimState.out0 ? '01' : '00');
         }
 
+        function updateSpawnedCounter() { /* tidak digunakan: menu dekorasi telah dihapus */ }
+
         function populateComponentsDirectory() {
             const container = document.getElementById('components-directory-items');
             if (!container) return;
@@ -2879,7 +2231,7 @@
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-mono-tech font-bold text-indigo-300">#${index + 1} • ${info.category}</span>
-                        <span class="text-[10px] text-sky-400 font-semibold">Sorot 3D →</span>
+                        <span class="text-[10px] text-sky-400 font-semibold">Sorot bagian →</span>
                     </div>
                     <div class="text-xs font-bold text-white mt-0.5">${info.title}</div>
                     <p class="text-[11px] text-slate-300 mt-1 line-clamp-2 leading-relaxed">${info.role}</p>
@@ -2888,7 +2240,7 @@
                 card.addEventListener('click', () => {
                     const targetGroup = teardownParts.find(p => p.userData.infoKey === key);
                     if (targetGroup) {
-                        if (arModeActive && !arTargetDetected) revealARModel('OMRON SYSMAC CP1H (INSPEKSI)', 99.0);
+                        if (arModeActive && !arTargetDetected) revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D dibuka manual dari kontrol. Model tidak mengikuti posisi kartu QR.', false);
                         if (targetExplode < 0.75) setExplodeTarget(0.88);
                         selectComponent(targetGroup);
                         setTimeout(() => focusCameraOnPart(targetGroup), 280);
@@ -2999,7 +2351,7 @@
 
         /**
          * ============================================================================
-         * CAMERA TWEENING & CINEMATIC TOUR DIRECTOR
+         * CAMERA TWEENING & COMPONENT TOUR CONTROLLER
          * ============================================================================
          */
         function startCameraTween(endPos, endTarget, duration = 1.0) {
@@ -3013,31 +2365,31 @@
             };
         }
 
-        function startCinematicTour() {
+        function startComponentTur() {
             closeAllPopovers();
             closeInspector();
             if (arModeActive && !arTargetDetected) {
-                revealARModel('OMRON SYSMAC CP1H (TOUR)', 99.0);
+                revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D ditampilkan dari panduan komponen.');
             }
             tourActive = true;
             tourIndex = 0;
             tourStepTimer = 0;
 
             document.getElementById('tour-banner').classList.remove('hidden');
-            applyTourWaypoint(0);
+            applyTurWaypoint(0);
         }
 
-        function stopCinematicTour(silent = false) {
+        function stopComponentTur(silent = false) {
             if (!tourActive) return;
             tourActive = false;
             cameraTween = null;
             document.getElementById('tour-banner').classList.add('hidden');
             if (!silent) {
-                showToast('Cinematic Tour dihentikan.', 'info');
+                showToast('Tur komponen dihentikan.', 'info');
             }
         }
 
-        function applyTourWaypoint(idx) {
+        function applyTurWaypoint(idx) {
             const wp = TOUR_WAYPOINTS[idx];
             if (!wp) return;
 
@@ -3053,7 +2405,7 @@
 
         /**
          * ============================================================================
-         * TEARDOWN EXPLOSION CONTROLLER
+         * PEMBONGKARAN VISUAL EXPLOSION CONTROLLER
          * ============================================================================
          */
         function setExplodeTarget(normalizedValue) {
@@ -3066,11 +2418,11 @@
             if (pct >= 50) {
                 toggleLabel.textContent = 'Rakit Kembali';
             } else {
-                toggleLabel.textContent = 'Pecahkan PLC';
+                toggleLabel.textContent = 'Uraikan komponen';
             }
         }
 
-        function updateTeardownKinematics(dt) {
+        function updateComponentKinematics(dt) {
             const lerpSpeed = 6.5;
             currentExplode += (targetExplode - currentExplode) * Math.min(1, dt * lerpSpeed);
             if (Math.abs(targetExplode - currentExplode) < 0.0005) {
@@ -3101,13 +2453,13 @@
 
         /**
          * ============================================================================
-         * AR CAMERA & REAL-TIME QR / OPTICAL PLC SCANNER ("Scan AR")
+         * AR CAMERA & REAL-TIME QR / OPTICAL PLC PINDAINER ("Kamera dan QR")
          * 3D PLC stays HIDDEN until a code/marker scan succeeds!
          * ============================================================================
          */
         async function openARCamera(preferredFacing = arFacingMode) {
             closeAllPopovers();
-            stopCinematicTour(true);
+            stopComponentTur(true);
 
             const videoEl = document.getElementById('ar-video');
             const photoEl = document.getElementById('ar-photo-backdrop');
@@ -3148,8 +2500,8 @@
                 photoEl.classList.add('hidden');
                 videoEl.classList.remove('hidden');
 
-                activateARBackdropMode('Arahkan Kamera ke Kartu Kode Scan...');
-                showToast('Kamera siap! Arahkan ke Kartu Scan atau tekan "Scan Kode Sekarang".', 'info');
+                activateARBackdropMode('Arahkan kamera ke kartu QR modul...');
+                showToast('Kamera siap! Arahkan ke Kartu QR atau tekan "Periksa kode QR".', 'info');
             } catch (err) {
                 console.warn('getUserMedia fallback triggered:', err);
                 showToast('Membuka kamera perangkat untuk foto & scan...', 'info');
@@ -3188,17 +2540,15 @@
             document.getElementById('ar-status-label').textContent = statusText;
             document.getElementById('ar-scanner-hud').classList.remove('hidden');
             document.getElementById('ar-reticle-box').classList.remove('hidden');
-            document.getElementById('ar-reticle-hint').textContent = 'ARAHKAN KE KARTU KODE SCAN';
+            document.getElementById('ar-reticle-hint').textContent = 'Arahkan kamera ke kartu QR modul';
             document.getElementById('ar-scan-result').classList.add('hidden');
-            document.getElementById('label-trigger-scan').textContent = 'Scan Kode Sekarang';
+            document.getElementById('label-trigger-scan').textContent = 'Periksa kode QR';
 
             // IMPORTANT: Hide 3D PLC & objects BEFORE scanning succeeds!
             scene.background = null;
             scene.fog = null;
             if (plcRootGroup) plcRootGroup.visible = false;
-            if (furnitureEnvGroup) furnitureEnvGroup.visible = false;
             if (gridHelper) gridHelper.visible = false;
-            spawnedObjects.forEach(obj => { obj.visible = false; });
             closeInspector();
 
             renderer.setClearColor(0x000000, 0);
@@ -3209,18 +2559,17 @@
             arTargetDetected = false;
             isScanningNow = false;
             if (plcRootGroup) plcRootGroup.visible = false;
-            spawnedObjects.forEach(obj => { obj.visible = false; });
             closeInspector();
 
             document.getElementById('ar-reticle-box').classList.remove('hidden');
-            document.getElementById('ar-reticle-hint').textContent = 'ARAHKAN KE KARTU KODE SCAN';
-            document.getElementById('ar-status-label').textContent = 'Arahkan Kamera ke Kartu Kode Scan...';
+            document.getElementById('ar-reticle-hint').textContent = 'Arahkan kamera ke kartu QR modul';
+            document.getElementById('ar-status-label').textContent = 'Arahkan kamera ke kartu QR modul...';
             document.getElementById('ar-scan-result').classList.add('hidden');
-            document.getElementById('label-trigger-scan').textContent = 'Scan Kode Sekarang';
-            showToast('3D PLC disembunyikan. Silakan scan ulang Kartu Kode.', 'info');
+            document.getElementById('label-trigger-scan').textContent = 'Periksa kode QR';
+            showToast('Model 3D disembunyikan. Silakan pindai ulang kartu QR.', 'info');
         }
 
-        function revealARModel(detectedTitle, confidence, detectedDesc) {
+        function revealARModel(detectedTitle, _unusedConfidence, detectedDesc, qrMatched = false) {
             arTargetDetected = true;
             isScanningNow = false;
             arPopInScale = 0.05;
@@ -3231,18 +2580,17 @@
             }
 
             document.getElementById('ar-reticle-box').classList.add('hidden');
-            document.getElementById('ar-status-label').textContent = 'Target Terkunci • 3D PLC Aktif';
-            document.getElementById('label-trigger-scan').textContent = 'Scan Ulang Kode';
+            document.getElementById('ar-status-label').textContent = qrMatched ? 'QR cocok · model 3D ditampilkan' : 'Model 3D ditampilkan secara manual';
+            document.getElementById('label-trigger-scan').textContent = 'Periksa ulang QR';
 
-            document.getElementById('scan-confidence').textContent = `${confidence.toFixed(1)}%`;
             document.getElementById('scan-detected-title').textContent = detectedTitle;
-            if (detectedDesc) {
-                document.getElementById('scan-detected-desc').textContent = detectedDesc;
-            }
+            if (detectedDesc) document.getElementById('scan-detected-desc').textContent = detectedDesc;
+            const resultBadge = document.querySelector('#ar-scan-result .result-state');
+            if (resultBadge) resultBadge.textContent = qrMatched ? 'QR COCOK' : 'MODEL DIBUKA MANUAL';
             document.getElementById('ar-scan-result').classList.remove('hidden');
 
             startCameraTween(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 0.75);
-            showToast(`Kode Terbaca: ${detectedTitle} (${confidence.toFixed(1)}%)`, 'success');
+            showToast(qrMatched ? `QR cocok: ${detectedTitle}` : `Model ditampilkan: ${detectedTitle}`, qrMatched ? 'success' : 'info');
         }
 
         // Background real-time QR Code detection on live camera stream
@@ -3254,17 +2602,19 @@
             if (barcodeDetector) {
                 try {
                     const codes = await barcodeDetector.detect(videoEl);
-                    if (codes && codes.length > 0) {
-                        const rawVal = codes[0].rawValue || 'OMRON-CP1H-AR-3D';
+                    const expectedPayload = 'OMRON-CP1H-3D';
+                    const matchingCode = (codes || []).find(code => String(code.rawValue || '').trim() === expectedPayload);
+                    if (matchingCode) {
                         revealARModel(
-                            `QR TERVERIFIKASI: ${rawVal}`,
-                            99.4,
-                            'Kartu Kode Scan QR Omron SYSMAC CP1H terdeteksi otomatis! Geser slider Teardown di bawah untuk membedah komponen.'
+                            'Omron SYSMAC CP1H-XA40DR-A',
+                            null,
+                            'Kartu QR modul CP1H cocok. Model ditampilkan pada pratinjau kamera, tetapi belum mengikuti posisi dan orientasi kartu.',
+                            true
                         );
                         return;
                     }
                 } catch (e) {
-                    // Ignore frame decode error
+                    // Frame yang belum dapat dibaca akan dicoba lagi pada siklus berikutnya.
                 }
             }
         }
@@ -3293,7 +2643,6 @@
                 plcRootGroup.visible = true;
                 plcRootGroup.scale.setScalar(1.0);
             }
-            spawnedObjects.forEach(obj => { obj.visible = true; });
 
             if (isDarkStudio) {
                 scene.background = new THREE.Color(0x131b2b);
@@ -3302,14 +2651,9 @@
                 scene.background = new THREE.Color(0xe2e8f0);
                 scene.fog = new THREE.FogExp2(0xe2e8f0, 0.014);
             }
-            if (furnitureEnvGroup) {
-                furnitureEnvGroup.visible = true;
-                gridHelper.visible = false;
-            } else {
-                gridHelper.visible = true;
-            }
+            if (gridHelper) gridHelper.visible = true;
 
-            if (!silent) showToast('Kamera AR ditutup. Kembali ke Studio 3D.', 'info');
+            if (!silent) showToast('Kamera ditutup. Kembali ke model 3D.', 'info');
         }
 
         async function triggerOpticalScan() {
@@ -3318,68 +2662,45 @@
                 resetARScanState();
                 return;
             }
+            if (!barcodeDetector) {
+                showToast('Browser ini tidak mendukung pembacaan QR otomatis. Gunakan Chrome atau Edge terbaru, atau buka model melalui Studio 3D.', 'warning');
+                return;
+            }
             isScanningNow = true;
 
             const btnLabel = document.getElementById('label-trigger-scan');
             const hintEl = document.getElementById('ar-reticle-hint');
             const resultCard = document.getElementById('ar-scan-result');
-            resultCard.classList.add('hidden');
-
-            btnLabel.textContent = 'Memindai Kode...';
-            hintEl.textContent = 'MEMBACA QR CODE & MARKER PLC...';
-
-            let confidence = 98.2;
-            let detectedTitle = 'OMRON SYSMAC CP1H-XA40DR-A';
-            let detectedDesc = 'Kartu Kode Scan & unit PLC CP1H terverifikasi. Model 3D ditampilkan di layar kamera.';
-
             const videoEl = document.getElementById('ar-video');
             const photoEl = document.getElementById('ar-photo-backdrop');
-
-            // First try real BarcodeDetector QR reading on video/photo
-            if (barcodeDetector) {
-                try {
-                    const source = (!arPhotoActive && videoEl.readyState >= 2) ? videoEl : photoEl;
-                    const codes = await barcodeDetector.detect(source);
-                    if (codes && codes.length > 0) {
-                        confidence = 99.6;
-                        detectedTitle = `QR TERBACA: ${codes[0].rawValue || 'OMRON-CP1H-AR-3D'}`;
-                        detectedDesc = 'Kode QR resmi Omron SYSMAC CP1H berhasil dipindai! Model 3D siap diinspeksi.';
-                    }
-                } catch (e) {
-                    // Fallback to optical pixel signature analysis
-                }
-            }
+            resultCard.classList.add('hidden');
+            btnLabel.textContent = 'Memeriksa QR…';
+            hintEl.textContent = 'ARAHKAN KAMERA KE KARTU QR CP1H';
 
             try {
-                if (!arSampleCanvas) {
-                    arSampleCanvas = document.createElement('canvas');
-                    arSampleCanvas.width = 64;
-                    arSampleCanvas.height = 64;
-                    arSampleCtx = arSampleCanvas.getContext('2d');
+                const source = (!arPhotoActive && videoEl.readyState >= 2) ? videoEl : photoEl;
+                const codes = await barcodeDetector.detect(source);
+                const expectedPayload = 'OMRON-CP1H-3D';
+                const matchingCode = (codes || []).find(code => String(code.rawValue || '').trim() === expectedPayload);
+                if (!matchingCode) {
+                    isScanningNow = false;
+                    btnLabel.textContent = 'Periksa kode QR';
+                    hintEl.textContent = 'KODE BELUM TERBACA — PASTIKAN KARTU QR TERLIHAT JELAS';
+                    showToast('Kartu QR modul CP1H belum terbaca. Pastikan kode terlihat utuh dan tidak silau.', 'info');
+                    return;
                 }
-                if (!arPhotoActive && videoEl.readyState >= 2) {
-                    arSampleCtx.drawImage(videoEl, 0, 0, 64, 64);
-                } else if (arPhotoActive && photoEl.complete) {
-                    arSampleCtx.drawImage(photoEl, 0, 0, 64, 64);
-                }
-
-                const pixels = arSampleCtx.getImageData(0, 0, 64, 64).data;
-                let highContrastTransitions = 0;
-                for (let i = 4; i < pixels.length; i += 4) {
-                    const lumPrev = (pixels[i - 4] + pixels[i - 3] + pixels[i - 2]) / 3;
-                    const lumCurr = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
-                    if (Math.abs(lumCurr - lumPrev) > 85) highContrastTransitions++;
-                }
-                if (highContrastTransitions > 180) {
-                    confidence = Math.max(confidence, 98.9);
-                }
+                revealARModel(
+                    'Omron SYSMAC CP1H-XA40DR-A',
+                    null,
+                    'Kartu QR modul CP1H cocok. Model ditampilkan di atas pratinjau kamera; posisi dan orientasi model tidak mengikuti kartu.',
+                    true
+                );
             } catch (e) {
-                // Ignore readback restriction
+                isScanningNow = false;
+                btnLabel.textContent = 'Periksa kode QR';
+                hintEl.textContent = 'PEMINDAIAN QR TIDAK BERHASIL';
+                showToast('QR belum dapat dibaca. Coba pencahayaan lebih baik atau buka model dari Studio 3D.', 'warning');
             }
-
-            setTimeout(() => {
-                revealARModel(detectedTitle, confidence, detectedDesc);
-            }, 950);
         }
 
         /**
@@ -3423,7 +2744,7 @@
 
                 const link = document.createElement('a');
                 const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-                link.download = `OMRON-CP1H-3D-Teardown-${timestamp}.png`;
+                link.download = `OMRON-CP1H-3D-Uraian komponen-${timestamp}.png`;
                 link.href = dataURL;
                 document.body.appendChild(link);
                 link.click();
@@ -3438,7 +2759,7 @@
 
         function resetSceneCompletely() {
             if (arModeActive) stopARCamera(true);
-            stopCinematicTour(true);
+            stopComponentTur(true);
             closeAllPopovers();
             closeInspector();
 
@@ -3460,12 +2781,8 @@
                 updateSpawnedCounter();
             }
 
-            setFurnitureEnvironment('workbench', true);
-            spawnIndustrialObject('desk_lamp', true);
-            spawnIndustrialObject('multimeter_tools', true);
-
             startCameraTween(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 0.9);
-            showToast('Tampilan, furnitur & rakitan PLC di-reset ke kondisi awal.', 'info');
+            showToast('Tampilan model dan simulasi PLC di-reset.', 'info');
         }
 
         /**
@@ -3485,7 +2802,7 @@
                 scene.fog = new THREE.FogExp2(0xe2e8f0, 0.014);
                 gridHelper.material.opacity = 0.22;
             }
-            showToast(isDarkStudio ? 'Tema: Studio Gelap' : 'Tema: Studio Terang', 'info');
+            showToast(isDarkStudio ? 'Tema: Tampilan gelap' : 'Tema: Tampilan terang', 'info');
         }
 
         function showToast(message, type = 'info') {
@@ -3509,7 +2826,6 @@
         }
 
         function closeAllPopovers() {
-            document.getElementById('add-object-drawer').classList.add('hidden');
             document.getElementById('camera-drawer').classList.add('hidden');
             document.getElementById('working-principle-drawer').classList.add('hidden');
             document.getElementById('components-list-drawer').classList.add('hidden');
@@ -3605,14 +2921,11 @@
 
                 controls.addEventListener('start', () => {
                     cameraTween = null;
-                    if (tourActive) stopCinematicTour();
+                    if (tourActive) stopComponentTur();
                 });
 
-                // 7. Build Omron SYSMAC CP1H PLC, Realistic Furniture, Signal Flow, Component Directory & Scan Card
+                // 7. Build unit PLC, alur sinyal konseptual, daftar komponen, dan kartu QR.
                 buildOmronCP1H();
-                setFurnitureEnvironment('workbench', true);
-                spawnIndustrialObject('desk_lamp', true);
-                spawnIndustrialObject('multimeter_tools', true);
                 buildSignalFlowSystem();
                 populateComponentsDirectory();
                 updateLadderSimulation();
@@ -3712,22 +3025,22 @@
         }
 
         function setupUIEvents() {
-            // Teardown Slider
+            // Uraian komponen Slider
             const slider = document.getElementById('explode-slider');
             slider.addEventListener('input', (e) => {
-                if (tourActive) stopCinematicTour();
+                if (tourActive) stopComponentTur();
                 if (arModeActive && !arTargetDetected) {
-                    revealARModel('OMRON SYSMAC CP1H-XA40DR-A', 98.5);
+                    revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D ditampilkan dari kontrol modul.');
                 }
                 setExplodeTarget(Number(e.target.value) / 100);
             });
 
-            // Quick Teardown Stage Buttons
+            // Quick Uraian komponen Stage Buttons
             document.querySelectorAll('.stage-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    if (tourActive) stopCinematicTour();
+                    if (tourActive) stopComponentTur();
                     if (arModeActive && !arTargetDetected) {
-                        revealARModel('OMRON SYSMAC CP1H-XA40DR-A', 98.5);
+                        revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D ditampilkan dari kontrol modul.');
                     }
                     setExplodeTarget(Number(btn.dataset.explode) / 100);
                 });
@@ -3735,9 +3048,9 @@
 
             // Main Toggle Explode / Assemble Button
             document.getElementById('btn-toggle-explode').addEventListener('click', () => {
-                if (tourActive) stopCinematicTour();
+                if (tourActive) stopComponentTur();
                 if (arModeActive && !arTargetDetected) {
-                    revealARModel('OMRON SYSMAC CP1H-XA40DR-A', 98.5);
+                    revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D ditampilkan dari kontrol modul.');
                 }
                 setExplodeTarget(targetExplode >= 0.5 ? 0 : 1);
             });
@@ -3748,7 +3061,7 @@
                 const wasHidden = drawer.classList.contains('hidden');
                 closeAllPopovers();
                 if (wasHidden) {
-                    if (arModeActive && !arTargetDetected) revealARModel('OMRON SYSMAC CP1H-XA40DR-A', 98.5);
+                    if (arModeActive && !arTargetDetected) revealARModel('Omron SYSMAC CP1H-XA40DR-A', null, 'Model 3D dibuka manual dari kontrol. Model tidak mengikuti posisi kartu QR.', false);
                     drawer.classList.remove('hidden');
                     if (signalFlowGroup) signalFlowGroup.visible = signalFlowEnabled;
                     if (targetExplode < 0.7) setExplodeTarget(0.85);
@@ -3794,39 +3107,16 @@
                 document.getElementById('components-list-drawer').classList.add('hidden');
             });
 
-            // Cinematic Tour Controls
+            // Kontrol jelajah komponen
             document.getElementById('btn-tour').addEventListener('click', () => {
                 if (tourActive) {
-                    stopCinematicTour();
+                    stopComponentTur();
                 } else {
-                    startCinematicTour();
+                    startComponentTur();
                 }
             });
-            document.getElementById('btn-stop-tour').addEventListener('click', () => stopCinematicTour());
-
-            // Furniture & Decoration Drawer
-            document.getElementById('btn-add-menu').addEventListener('click', () => {
-                const drawer = document.getElementById('add-object-drawer');
-                const wasHidden = drawer.classList.contains('hidden');
-                closeAllPopovers();
-                if (wasHidden) drawer.classList.remove('hidden');
-            });
-            document.getElementById('btn-close-add').addEventListener('click', () => {
-                document.getElementById('add-object-drawer').classList.add('hidden');
-            });
-            document.querySelectorAll('.env-preset-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    setFurnitureEnvironment(btn.dataset.env);
-                });
-            });
-            document.querySelectorAll('.spawn-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    spawnIndustrialObject(btn.dataset.spawn);
-                });
-            });
-            document.getElementById('btn-clear-spawned').addEventListener('click', clearAllSpawnedObjects);
-
-            // Camera Presets Drawer
+            document.getElementById('btn-stop-tour').addEventListener('click', () => stopComponentTur());
+// Camera Presets Drawer
             document.getElementById('btn-cam-menu').addEventListener('click', () => {
                 const drawer = document.getElementById('camera-drawer');
                 const wasHidden = drawer.classList.contains('hidden');
@@ -3835,7 +3125,7 @@
             });
             document.querySelectorAll('.cam-preset-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    if (tourActive) stopCinematicTour();
+                    if (tourActive) stopComponentTur();
                     const mode = btn.dataset.cam;
                     if (mode === 'hero') {
                         startCameraTween(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 0.9);
@@ -3871,7 +3161,7 @@
                 }
             });
 
-            // AR Scan Card Modal Controls
+            // Pemindaian QR Card Modal Controls
             const openScanCardModal = () => {
                 closeAllPopovers();
                 renderARScanTargetCard();
@@ -3888,7 +3178,7 @@
                 openARCamera();
             });
 
-            // Top Utilities: AR Camera Scan, Theme, Screenshot PNG, Reset
+            // Top Utilities: kamera Scan, Theme, Screenshot PNG, Reset
             document.getElementById('btn-open-ar').addEventListener('click', () => {
                 if (arModeActive) {
                     stopARCamera();
@@ -3950,8 +3240,8 @@
             const dt = Math.min(clock.getDelta(), 0.1);
             const elapsed = clock.getElapsedTime();
 
-            // 1. Update Teardown Exploded Animation
-            updateTeardownKinematics(dt);
+            // 1. Update Uraian komponen Exploded Animation
+            updateComponentKinematics(dt);
 
             // 2. Smooth Pop-in Scale when AR Target is Scanned
             if (arModeActive && arTargetDetected && plcRootGroup && arPopInScale < 1.0) {
@@ -3960,7 +3250,7 @@
                 plcRootGroup.scale.setScalar(easeOut);
             }
 
-            // 3. Periodic Real-Time QR Code Scanning when AR Camera is awaiting scan
+            // 3. Periodic Real-Time QR Code Scanning when kamera is awaiting scan
             if (arModeActive && !arTargetDetected && !isScanningNow) {
                 arAutoScanTimer += dt;
                 if (arAutoScanTimer >= 0.35) {
@@ -3983,7 +3273,7 @@
                 }
             }
 
-            // 5. Update Cinematic Tour Timeline
+            // 5. Update Tur komponen Timeline
             if (tourActive) {
                 tourStepTimer += dt;
                 const currentWp = TOUR_WAYPOINTS[tourIndex];
@@ -3991,10 +3281,10 @@
                     tourStepTimer = 0;
                     tourIndex++;
                     if (tourIndex >= TOUR_WAYPOINTS.length) {
-                        stopCinematicTour(true);
-                        showToast('Cinematic Tour selesai!', 'success');
+                        stopComponentTur(true);
+                        showToast('Tur komponen selesai.', 'success');
                     } else {
-                        applyTourWaypoint(tourIndex);
+                        applyTurWaypoint(tourIndex);
                     }
                 }
             }

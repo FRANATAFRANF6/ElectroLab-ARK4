@@ -1,0 +1,24 @@
+CATATAN REVISI ELECTROAR LAB — PUTARAN PERAPIAN
+
+Fokus revisi: memperjelas fungsi belajar, mengurangi tampilan dekoratif, menjaga istilah tetap akurat, dan memastikan modul masih dapat dibuka dari halaman utama.
+
+Perubahan:
+1. Teks beranda dibuat lebih spesifik pada alur sistem penyortiran: sensor mendeteksi objek, PLC memproses sinyal, katup mengarahkan udara, dan silinder bergerak.
+2. Keterangan tiap modul membedakan jenis media yang benar-benar digunakan: WebGL 3D, visualisasi perspektif Canvas 2D, atau skema SVG.
+3. Aturan CSS bersama disederhanakan. Latar dan panel dibuat lebih tenang, bayangan besar dan blur dikurangi, sementara warna status ON/OFF tetap dipertahankan.
+4. Istilah navigasi dan tombol yang tidak perlu dibuat lebih konsisten dalam bahasa Indonesia. Istilah teknis seperti PLC, WebGL, NPN, spool, dan port pneumatik tetap dipertahankan bila diperlukan.
+5. Modul PLC: status unit diperjelas sebagai CP1H-XA40DR-A dengan catu AC. Simulasi input 24 VDC dipisahkan sebagai contoh rangkaian input, bukan pernyataan bahwa catu utama PLC adalah 24 VDC.
+6. Modul PLC: penanda kecepatan instruksi dijelaskan sebagai waktu minimum instruksi dasar, bukan waktu total satu siklus scan.
+7. Modul PLC: label PCB yang berpotensi tampak seperti nomor revisi atau tata letak pabrikan ditandai sebagai ilustrasi edukatif.
+8. Modul PLC: QR dijelaskan sebagai pemicu tampilan model pada pratinjau kamera; belum melakukan image tracking atau penempatan model berdasarkan posisi marker.
+9. Modul fotoelektrik: label diperjelas sebagai visualisasi perspektif Canvas 2D, bukan model WebGL 3D. Model generik tidak diklaim sebagai replika CAD satu kode produk.
+10. Modul solenoid: ID panel informasi diseragamkan kembali menjadi partInfo; istilah koil dan simulasi dibuat lebih jelas.
+11. Semua file HTML diperiksa untuk sintaks JavaScript, duplikasi ID, dan tautan lokal yang hilang.
+12. Fungsi dan data teknis tetap perlu diuji di browser pengguna serta dicocokkan dengan datasheet komponen sebenarnya.
+
+Batasan yang masih ada:
+- Model internal PLC dan model komponen lain adalah ilustrasi edukatif, bukan rekonstruksi CAD pabrikan.
+- Simulasi belum menghubungkan keempat komponen menjadi satu sistem conveyor yang dikendalikan PLC secara terpadu.
+- Pemindaian QR PLC belum melakukan pelacakan posisi/orientasi marker.
+- Modul fotoelektrik masih memakai visualisasi perspektif Canvas 2D.
+- Pengawatan dan detail produk harus diverifikasi terhadap datasheet nomor model yang benar-benar dipakai.
